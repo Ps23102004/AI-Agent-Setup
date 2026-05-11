@@ -1,0 +1,15 @@
+# Never commit secrets.
+.env
+
+# Project-local venv (created at implementation time, not today).
+.venv/
+
+# Machine-readable run records. Prose lives in Obsidian.
+runs/
+
+# Python build artifacts.
+__pycache__/
+*.pyc
+
+# OS noise.
+.DS_Store

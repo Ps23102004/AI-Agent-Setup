@@ -1,0 +1,14 @@
+# Never commit secrets.
+.env
+
+# Project-local venv (Option B/C only — not created in Option D).
+.venv/
+
+# Machine-readable run records. Prose lives in Obsidian.
+runs/
+# Keep the runs/ layout doc tracked even though the run folders are not.
+!runs/README.md
+
+# Python build artifacts.
+__pycache__/
+*.pyc

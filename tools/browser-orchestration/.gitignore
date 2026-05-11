@@ -1,0 +1,14 @@
+# Persistent browser profile data — contains cookies, localStorage, auth state.
+# Never commit. Never sync. Disk encryption (FileVault) assumed on.
+profiles/
+
+# Local notes that may include account-bound URLs / permalinks.
+notes/
+
+# Per-run artifacts (screenshots, snapshots).
+runs/
+
+# Tooling.
+__pycache__/
+*.pyc
+.DS_Store

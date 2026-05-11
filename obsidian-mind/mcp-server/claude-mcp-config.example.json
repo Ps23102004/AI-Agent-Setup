@@ -1,0 +1,12 @@
+{
+  "_comment": "Example user-scope or project-scope .mcp.json entry for Claude Code. After approving and installing 'mcp[cli]' into the project venv, drop this block into ~/.claude.json (under mcpServers) or into a repo-local .mcp.json.",
+  "mcpServers": {
+    "obsidian-mind": {
+      "command": "/Users/parthsingh/AI-Agent-Setup/obsidian-mind/.venv/bin/python",
+      "args": [
+        "/Users/parthsingh/AI-Agent-Setup/obsidian-mind/mcp-server/server.py"
+      ],
+      "env": {}
+    }
+  }
+}

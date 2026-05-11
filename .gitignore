@@ -1,0 +1,61 @@
+# AI-Agent-Setup — root .gitignore
+# Local-only baseline (no GitHub remote, no cloud sync).
+# Per-tool .gitignore files (under tools/*/ and obsidian-mind/) layer on top.
+
+# === Secrets (never commit) ===
+.env
+.env.local
+.env.*.local
+# Allow templates
+!.env.example
+!.env.sample
+!.env.template
+
+# === Python ===
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+
+# === Node (defensive — no node code today, future-proofing) ===
+node_modules/
+dist/
+build/
+.vite/
+.cache/
+
+# === Logs ===
+*.log
+
+# === OS / editor noise ===
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# === Browser session data — DO NOT COMMIT ===
+# Contains cookies, localStorage, persisted auth tokens.
+**/profiles/
+
+# === Tool run artifacts ===
+# Timestamped historical data, not source. Preserve directory docs (README.md).
+tools/*/runs/*
+!tools/*/runs/README.md
+tools/*/test-runs/*
+
+# === Obsidian-Mind regenerable index ===
+# LanceDB vector store — rebuildable from the Obsidian vault.
+memory-db/
+
+# === Playwright MCP local cache ===
+.playwright-mcp/
+
+# === Browser session profiles for council orchestration ===
+# (defensive duplicate of tools/browser-orchestration/.gitignore)
+tools/browser-orchestration/profiles/
