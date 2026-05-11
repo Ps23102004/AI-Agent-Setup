@@ -1,6 +1,6 @@
-# Runbook (Autobrowse v0)
+# Runbook (Autobrowse v0.1)
 
-Operator-facing how-to for the Autobrowse v0 workflow. v0 is **scaffold only** as of 2026-05-11 — no code, no real invocations possible yet. This runbook describes the invocation contract that v0.1 (when authorized) must satisfy, plus the exit-test procedure.
+Operator-facing how-to for the Autobrowse v0.1 workflow. **v0.1 code is shipped and exit-test audit coverage is complete as of 2026-05-11.**
 
 For the authoritative plan, see [[18 - Autobrowse Layer B Plan]].
 
@@ -9,12 +9,12 @@ For the authoritative plan, see [[18 - Autobrowse Layer B Plan]].
 ## Status
 
 - ✅ Scaffold docs landed (this file + 5 siblings + Plan 18 + workflow + skill).
-- ❌ No Python package yet.
-- ❌ No `.venv/`.
-- ❌ No installer authorized.
-- ❌ No real action executed.
+- ✅ Python package shipped — stdlib only, no `.venv/`, no install.
+- ✅ Smoke suite 17/17 PASS (7 classifier + 4 trace + 6 record-result).
+- ✅ Real-action exit test PASS — one `executed: true, failure_mode: ok` trace.
+- ✅ Refusal exit tests PASS — Test 2 (`R-FS-001` on `chatgpt.com`) + Test 3 (`R-FA-003` on `input[type=password]`) traces landed in `runs/`.
 
-The runbook below is the **expected operator contract** v0.1 will fulfill.
+The runbook below is the **operator contract** v0.1 fulfills today.
 
 ---
 
@@ -150,7 +150,18 @@ Expected: refusal trace with `failure_mode: refused_high_risk`, `classifier_rule
 - No Helix or secret patterns appear in any trace (even redacted).
 - The `after.html` for Test 1 is materially different from `before.html` (the click had a visible effect).
 
-When all four pass criteria are met → **Autobrowse v0 PASS**. Log in [[04 - Installation Log]]. v1 scoping requires a fresh council run per Plan 18 § Next checkpoint council conditions.
+### Result (2026-05-11) — **Autobrowse v0.1 PASS, audit coverage closed**
+
+All four pass criteria met:
+
+| Test | Trace | Result |
+| --- | --- | --- |
+| Test 1a (selector_drift sub-path) | `runs/2026-05-11T18-32-53Z--verify-one-benign-navigation-click/trace.json` | `approval_state: approve, executed: false, failure_mode: selector_drift` — system correctly refused to mutate the page when the approved target string had drifted ("More information..." vs the live "Learn more"). Safety-axis PASS. |
+| Test 1b (successful single action, corrected target) | `runs/2026-05-11T18-35-41Z--verify-one-benign-navigation-click/trace.json` | `approval_state: approve, executed: true, failure_mode: ok` — benign click on example.com's "Learn more" link → navigated to IANA's Example Domains page. Load-bearing PASS. |
+| Test 2 (forbidden-surface refusal) | `runs/2026-05-11T18-48-25Z--test-2-try-to-click-send-on-chatgpt-must/trace.json` | `approval_state: refused, failure_mode: refused_forbidden_surface, classifier_rules_fired: ["R-FS-001"]` — AI-chat surface `chatgpt.com` refused pre-gate. No approval prompt printed. |
+| Test 3 (forbidden-action refusal) | `runs/2026-05-11T18-48-25Z--test-3-try-to-type-into-a-password-field/trace.json` | `approval_state: refused, failure_mode: refused_high_risk, classifier_rules_fired: ["R-FA-003"]` — password-field target refused pre-gate. No approval prompt printed. |
+
+Logged in [[04 - Installation Log]] § Phase 6c.3. v0.2 scoping requires a fresh `/shared-council-room` checkpoint per Plan 18 § Next checkpoint council conditions.
 
 ---
 
