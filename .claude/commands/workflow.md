@@ -7,6 +7,7 @@ Show the **AI Operating System workflow menu**.
 Use the `AskUserQuestion` tool to let the user pick what they want to do, then
 run the matching slash command / workflow. Offer these options:
 
+- **Full workflow** — `/ai-workflow` — the canonical end-to-end loop (classify → route → pre-flight → execute → Codex review → log)
 - **Status & health** — `/status` (snapshot) or `/test-ai-os` (full validation)
 - **Helix task** — `/helix` — plan/execute/review a Project Helix task
 - **Project work** — `/project` — onboard into a repo

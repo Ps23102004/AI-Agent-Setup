@@ -20,7 +20,7 @@ GitNexus (repo graph)   Webclaw / Autobrowse (web)
 Pulse (dashboard)
 ```
 
-Full breakdown lives in Obsidian: `AI Setup/00 - AI Operating System Hub.md`.
+Full breakdown lives in Obsidian: `06 - AI Setup/00 - AI Operating System Hub.md`.
 
 ---
 
@@ -42,7 +42,7 @@ Full breakdown lives in Obsidian: `AI Setup/00 - AI Operating System Hub.md`.
 | NotebookLM    | Source-grounded research notebooks                    |
 | GWS CLI       | Google Workspace bridge (Calendar / Drive / Gmail)    |
 
-Detailed agent role definitions: `AI Setup/03 - Agent Roles.md` in Obsidian.
+Detailed agent role definitions: `06 - AI Setup/03 - Agent Roles.md` in Obsidian.
 
 ---
 
@@ -100,7 +100,7 @@ The final role architecture used by `/ai-workflow` and every council loop.
 | `personal`  | ChatGPT → Claude confirm-then-act → Claude log                                     |
 
 Full routing rules: `skills/council-routing.md`.
-Full council loop: Obsidian `AI Setup/05 - AI Council Workflow.md`.
+Full council loop: Obsidian `06 - AI Setup/05 - AI Council Workflow.md`.
 
 ---
 
@@ -120,7 +120,7 @@ Full council loop: Obsidian `AI Setup/05 - AI Council Workflow.md`.
 
 After **any major work**, update Obsidian:
 
-- Append an entry to `AI Setup/04 - Installation Log.md` if a tool was added or configured.
+- Append an entry to `06 - AI Setup/04 - Installation Log.md` if a tool was added or configured.
 - For project work, update the relevant project note (e.g. `04 - Project Helix/<project>/Journal.md`).
 - Log format: what changed, why, files touched, follow-ups.
 

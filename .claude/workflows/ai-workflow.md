@@ -33,7 +33,7 @@ Before starting, Claude Code must have:
 1. A one-sentence task description.
 2. Task type (classified in Step 1 if not given).
 3. Target repo path (if type is `repo`, `gamedev`, or `helix`).
-4. Target Obsidian destination (defaults to the relevant project journal or `AI Setup/04 - Installation Log.md`).
+4. Target Obsidian destination (defaults to the relevant project journal or `06 - AI Setup/04 - Installation Log.md`).
 
 If any required input is missing, **ask once, then proceed** with stated defaults.
 
@@ -97,7 +97,7 @@ For `repo`, `gamedev`, `helix`:
 
 Search the vault for related notes **before** writing or coding:
 
-- `AI Setup/` for active rules and roadmap state.
+- `06 - AI Setup/` for active rules and roadmap state.
 - `04 - Project Helix/` for Helix work.
 - `03 - Projects/` for general projects.
 - `05 - AI Workflow/` for past decisions.
@@ -137,8 +137,8 @@ Codex reads the **full diff or output**, not just the last hunk, and returns one
 
 Use the `obsidian-log` skill. **Pre-condition: Step 6 has returned a Codex verdict.** If no verdict, halt and surface this as a workflow incompletion.
 
-- Tool install → `kind: install`, target `AI Setup/04 - Installation Log.md`.
-- Council decision → `kind: decision`, target installation log or project journal. **Use the canonical template at `AI Setup/Templates/Decision Record.md`** — includes `Question`, `Options considered`, `Decision`, `Dissents`, `Reason`, `Next step`, `Files touched`, `Out of scope (binding)`.
+- Tool install → `kind: install`, target `06 - AI Setup/04 - Installation Log.md`.
+- Council decision → `kind: decision`, target installation log or project journal. **Use the canonical template at `Templates/Decision Record.md`** — includes `Question`, `Options considered`, `Decision`, `Dissents`, `Reason`, `Next step`, `Files touched`, `Out of scope (binding)`.
 - Project work → `kind: project`, target the project journal.
 - Light operational note (no council) → the 3-field block in `Templates/Decision Record.md` § Operational note.
 
@@ -198,8 +198,8 @@ Setup + per-tool commands: `06 - AI Setup/AI Council Operating Model.md` and the
 
 ## Related
 
-- Obsidian: `AI Setup/05 - AI Council Workflow.md`
-- Obsidian: `AI Setup/06 - Slash Commands.md`
+- Obsidian: `06 - AI Setup/05 - AI Council Workflow.md`
+- Obsidian: `06 - AI Setup/06 - Slash Commands.md`
 - Obsidian: `06 - AI Setup/AI Council Operating Model.md`
 - Skill: `~/AI-Agent-Setup/.claude/skills/council-routing.md`
 - Skill: `~/AI-Agent-Setup/.claude/skills/obsidian-log.md`

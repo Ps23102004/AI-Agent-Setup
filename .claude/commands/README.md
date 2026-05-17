@@ -6,6 +6,7 @@ deterministic `bin/` wrappers where a precise step is needed.
 
 | Command | Purpose |
 | --- | --- |
+| `/ai-workflow` | Canonical end-to-end workflow — classify, route, pre-flight, execute, Codex review, log. |
 | `/status` | Fast health snapshot (wraps `ai-status`). |
 | `/test-ai-os` | Full validation suite + interpretation (wraps `ai-test`). |
 | `/workflow` | Interactive menu — routes to the right command. |
