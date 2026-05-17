@@ -1,0 +1,107 @@
+{
+  "version": "0.2.0",
+  "name": "PulseOS",
+  "description": "Workflow monitor for the AI Operating System. Aggregates agent status, real CLI/service checks, recent Obsidian notes, a task stream, the workflow timeline, and system health.",
+  "generatedBy": "Claude Code — workflow-monitor upgrade",
+
+  "helix": {
+    "workflowMode": "standard",
+    "availableModes": ["standard", "isolated", "review-only"],
+    "activeWorkspace": null,
+    "note": "Helix project code is read-only from the global setup. 'isolated' mode mirrors the [sol]/[f2p]/[meta] workspace separation rule."
+  },
+
+  "dashboard": {
+    "port": 4317,
+    "pollIntervalMs": 5000,
+    "realtime": {
+      "transport": "polling",
+      "supported": ["polling", "sse", "websocket"],
+      "sseEndpoint": "/api/stream",
+      "websocketUrl": "ws://localhost:4318",
+      "note": "Polling (/api/status) plus an SSE task feed (/api/stream). websocketUrl is a placeholder for a future dedicated WebSocket server."
+    }
+  },
+
+  "ports": {
+    "pulseos": 4317,
+    "openclawGateway": 18789,
+    "ollama": 11434,
+    "gitnexus": 4747,
+    "aiMaestro": 3000,
+    "octogentWeb": 5173,
+    "octogentApi": 4000
+  },
+
+  "services": {
+    "gitnexus": {
+      "label": "GitNexus",
+      "mode": "cli+mcp",
+      "url": "http://localhost:4747",
+      "healthCheck": "http://localhost:4747",
+      "note": "GitNexus is primarily a CLI + MCP graph tool. PulseOS detects the `gitnexus` CLI on PATH and probes :4747 for an optional local graph server. If :4747 is offline that is normal CLI-only operation — command hints are shown instead."
+    },
+    "openclaw": {
+      "label": "OpenClaw Gateway",
+      "gatewayUrl": "http://localhost:18789",
+      "controlUi": "http://localhost:18789",
+      "healthCheck": "http://localhost:18789",
+      "launchdLabel": "ai.openclaw.gateway"
+    },
+    "ollama": {
+      "label": "Local LLM (Ollama)",
+      "baseUrl": "http://localhost:11434",
+      "healthCheck": "http://localhost:11434/api/tags",
+      "models": ["deepseek-r1:14b", "qwen2.5-coder:14b", "qwen3-coder:30b", "nomic-embed-text"]
+    },
+    "ruflo": {
+      "label": "RuFlo",
+      "mode": "cli",
+      "path": "../../orchestration/ruflo",
+      "healthCheck": null,
+      "note": "Parallel execution swarm. CLI-driven, no HTTP endpoint — PulseOS detects the vendored folder, package.json, and node_modules. 'path' is resolved relative to the PulseOS app directory."
+    },
+    "aiMaestro": {
+      "label": "AI Maestro",
+      "url": "http://localhost:3000",
+      "healthCheck": null,
+      "note": "Vendored third-party agent dashboard (tools/dashboard/ai-maestro). Linked from PulseOS, not managed by it."
+    },
+    "octogent": {
+      "label": "Octogent Dashboard",
+      "webUrl": "http://localhost:5173",
+      "apiUrl": "http://localhost:4000",
+      "healthCheck": null,
+      "note": "Visual control surface for running agents (tools/orchestration/octogent-dashboard)."
+    }
+  },
+
+  "obsidian": {
+    "vaultPath": "/Users/parthsingh/AI-Brain/Obsidian-Vault",
+    "recentNotesLimit": 14,
+    "memoryHubNote": "06 - AI Setup/00 - AI Operating System Hub.md",
+    "installLogNote": "06 - AI Setup/04 - Installation Log.md",
+    "mindIndex": "obsidian-mind/memory-db/index.lance",
+    "note": "vaultPath is read-only. PulseOS only lists file names, relative paths, and modified times — it never reads or writes note contents."
+  },
+
+  "providers": {
+    "claude":   { "label": "Claude",    "role": "Operator · Coder · Executor", "model": "claude-opus-4-7", "cli": "claude",   "apiKeyEnv": "ANTHROPIC_API_KEY", "status": "cli-check" },
+    "codex":    { "label": "Codex",     "role": "Planner · Reviewer",          "model": "gpt-5.4-codex",   "cli": "codex",    "apiKeyEnv": "OPENAI_API_KEY", "authFile": "~/.codex/auth.json", "status": "cli-check" },
+    "gemini":   { "label": "Gemini",    "role": "Researcher",                  "model": "gemini-2.5-pro",  "apiKeyEnv": "GEMINI_API_KEY", "status": "placeholder" },
+    "grok":     { "label": "Grok",      "role": "Critic · Social Research",    "model": "grok-4",          "apiKeyEnv": "XAI_API_KEY", "status": "placeholder" },
+    "localLlm": { "label": "Local LLM", "role": "Private · Offline",           "model": "qwen3-coder:30b", "cli": "ollama", "provider": "ollama", "apiKeyEnv": null, "status": "live-probe" }
+  },
+
+  "workflow": {
+    "pipeline": [
+      { "id": "classify", "label": "Classify task", "owner": "PulseOS" },
+      { "id": "plan",      "label": "Plan",          "owner": "Codex" },
+      { "id": "research",  "label": "Research",      "owner": "Gemini" },
+      { "id": "execute",   "label": "Execute",       "owner": "Claude" },
+      { "id": "review",    "label": "Review",        "owner": "Codex" },
+      { "id": "log",       "label": "Log to Obsidian", "owner": "Obsidian" }
+    ],
+    "note": "Mirrors the AI Council routing in .claude/CLAUDE.md. Stage states shown in the UI are sample/demo values until wired to a real run log."
+  }
+}
