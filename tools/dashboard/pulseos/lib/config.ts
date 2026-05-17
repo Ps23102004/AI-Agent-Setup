@@ -23,6 +23,12 @@ export interface PulseConfig {
   services?: Record<string, Record<string, unknown>>;
   obsidian?: Record<string, unknown>;
   providers?: Record<string, Record<string, unknown>>;
+  /** Wiring for the real orchestration collectors (GitNexus / RuFlo / OpenClaw). */
+  orchestration?: {
+    gitnexus?: Record<string, unknown>;
+    ruflo?: Record<string, unknown>;
+    openclaw?: Record<string, unknown>;
+  };
   workflow?: { pipeline?: PipelineStage[]; note?: string };
 }
 

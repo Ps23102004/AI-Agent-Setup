@@ -1,8 +1,8 @@
 {
-  "version": "0.2.0",
+  "version": "0.3.0",
   "name": "PulseOS",
-  "description": "Workflow monitor for the AI Operating System. Aggregates agent status, real CLI/service checks, recent Obsidian notes, a task stream, the workflow timeline, and system health.",
-  "generatedBy": "Claude Code — workflow-monitor upgrade",
+  "description": "Real orchestration dashboard for the AI Operating System. Live GitNexus / RuFlo / OpenClaw integration, a real orchestration event bus, agent status, recent Obsidian notes, and system health.",
+  "generatedBy": "Claude Code — orchestration integration",
 
   "helix": {
     "workflowMode": "standard",
@@ -91,6 +91,29 @@
     "gemini":   { "label": "Gemini",    "role": "Researcher",                  "model": "gemini-2.5-pro",  "apiKeyEnv": "GEMINI_API_KEY", "status": "placeholder" },
     "grok":     { "label": "Grok",      "role": "Critic · Social Research",    "model": "grok-4",          "apiKeyEnv": "XAI_API_KEY", "status": "placeholder" },
     "localLlm": { "label": "Local LLM", "role": "Private · Offline",           "model": "qwen3-coder:30b", "cli": "ollama", "provider": "ollama", "apiKeyEnv": null, "status": "live-probe" }
+  },
+
+  "orchestration": {
+    "gitnexus": {
+      "serveUrl": "http://localhost:4747",
+      "probeTimeoutMs": 2500,
+      "pollIntervalMs": 15000,
+      "note": "PulseOS probes the `gitnexus serve` HTTP server (healthy / hung / down) and reads .gitnexus/meta.json for repo index freshness. Read-only."
+    },
+    "ruflo": {
+      "claudeFlowDir": "../../orchestration/ruflo/.claude-flow",
+      "swarmDir": "../../orchestration/ruflo/.swarm",
+      "pollIntervalMs": 8000,
+      "note": "RuFlo has no runtime API. PulseOS watches these on-disk telemetry dirs read-only; paths resolve relative to the PulseOS app directory. Reports 'not initialized' until `ruflo init` is run."
+    },
+    "openclaw": {
+      "wsUrl": "ws://127.0.0.1:18789",
+      "configFile": "~/.openclaw/openclaw.json",
+      "refreshIntervalMs": 12000,
+      "reconnectMinMs": 2000,
+      "reconnectMaxMs": 30000,
+      "note": "PulseOS keeps a persistent WebSocket JSON-RPC connection to the gateway as a loopback backend client with operator.read scope. The shared token is read at runtime from configFile and never logged or sent to the browser."
+    }
   },
 
   "workflow": {

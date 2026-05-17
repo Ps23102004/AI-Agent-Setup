@@ -1,64 +1,60 @@
-// Server-Sent Events task feed for the dashboard's Task Stream panel.
+// Server-Sent Events endpoint for the Task Stream panel.
 //
-// IMPORTANT: this emits a *demo* feed. Every event is tagged `source: "demo"`
-// so the UI can label it clearly. It is NOT a real task queue — wire it to
-// RuFlo / the orchestration log to make it live. See README "Future integrations".
+// This streams the REAL orchestration event bus — events published by the
+// GitNexus, RuFlo, and OpenClaw collectors. There is no synthetic/demo feed.
+// A newly-connected client is replayed the recent ring-buffer history first.
+
+import { bootstrapCollectors, getEventBus } from "@/lib/server/collector";
+import type { StreamEvent } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
-const DEMO_AGENTS = ["Claude", "Codex", "Gemini", "Grok", "Local LLM", "GitNexus", "RuFlo"];
-
-const DEMO_TEMPLATES: { level: "info" | "ok" | "warn" | "error"; message: string }[] = [
-  { level: "info", message: "received task — classifying intent" },
-  { level: "info", message: "impact analysis requested via GitNexus" },
-  { level: "ok", message: "impact analysis complete — blast radius LOW" },
-  { level: "info", message: "drafting execution plan" },
-  { level: "ok", message: "plan approved by reviewer" },
-  { level: "info", message: "editing files in isolated worktree" },
-  { level: "warn", message: "stale index detected — re-analyze suggested" },
-  { level: "ok", message: "diff reviewed — no blocking issues" },
-  { level: "ok", message: "changes logged to Obsidian" },
-  { level: "error", message: "probe failed — service offline, retrying" },
-];
-
-function pick<T>(arr: T[]): T {
-  return arr[Math.floor(Math.random() * arr.length)];
-}
-
-export async function GET() {
+export function GET(): Response {
+  bootstrapCollectors();
+  const bus = getEventBus();
   const encoder = new TextEncoder();
-  let timer: ReturnType<typeof setInterval> | undefined;
+
+  let unsubscribe: (() => void) | undefined;
+  let keepAlive: ReturnType<typeof setInterval> | undefined;
 
   const stream = new ReadableStream<Uint8Array>({
     start(controller) {
-      const send = (obj: unknown) => {
+      const write = (text: string): boolean => {
         try {
-          controller.enqueue(encoder.encode(`data: ${JSON.stringify(obj)}\n\n`));
+          controller.enqueue(encoder.encode(text));
+          return true;
         } catch {
-          // Controller closed (client disconnected) — stop emitting.
-          if (timer) clearInterval(timer);
+          return false;
         }
       };
+      const cleanup = () => {
+        unsubscribe?.();
+        unsubscribe = undefined;
+        if (keepAlive) clearInterval(keepAlive);
+        keepAlive = undefined;
+      };
+      const send = (event: StreamEvent): boolean => write(`data: ${JSON.stringify(event)}\n\n`);
 
-      send({ type: "hello", ts: Date.now(), source: "demo", note: "demo task feed — not a real queue" });
+      send({
+        type: "hello",
+        ts: Date.now(),
+        source: "pulseos",
+        message: "orchestration event bus",
+      });
+      for (const event of bus.recent()) send(event);
 
-      let n = 0;
-      timer = setInterval(() => {
-        n += 1;
-        const tpl = pick(DEMO_TEMPLATES);
-        send({
-          type: "task",
-          id: `evt-${Date.now()}-${n}`,
-          ts: Date.now(),
-          source: "demo",
-          level: tpl.level,
-          agent: pick(DEMO_AGENTS),
-          message: tpl.message,
-        });
-      }, 4500);
+      unsubscribe = bus.subscribe((event) => {
+        if (!send(event)) cleanup();
+      });
+
+      // Comment-line keepalive so idle connections are not dropped by proxies.
+      keepAlive = setInterval(() => {
+        if (!write(": ping\n\n")) cleanup();
+      }, 20000);
     },
     cancel() {
-      if (timer) clearInterval(timer);
+      unsubscribe?.();
+      if (keepAlive) clearInterval(keepAlive);
     },
   });
 

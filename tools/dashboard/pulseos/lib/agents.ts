@@ -20,8 +20,8 @@ export const AGENTS: AgentDef[] = [
   { id: "gemini",    label: "Gemini",    role: "Researcher",                  kind: "provider" },
   { id: "grok",      label: "Grok",      role: "Critic · Social Research",    kind: "provider" },
   { id: "local-llm", label: "Local LLM", role: "Private · Offline (Ollama)",  kind: "service", cli: "ollama", httpProbe: "ollama" },
-  { id: "gitnexus",  label: "GitNexus",  role: "Repo Graph · Impact",         kind: "tool", cli: "gitnexus", httpProbe: "gitnexus" },
+  { id: "gitnexus",  label: "GitNexus",  role: "Repo Graph · Impact",         kind: "tool", cli: "gitnexus" },
   { id: "obsidian",  label: "Obsidian",  role: "Long-term Memory",            kind: "tool", fsCheck: "obsidian-vault" },
-  { id: "openclaw",  label: "OpenClaw",  role: "Local Gateway",               kind: "service", cli: "openclaw", httpProbe: "openclaw" },
+  { id: "openclaw",  label: "OpenClaw",  role: "Local Gateway",               kind: "service", cli: "openclaw" },
   { id: "ruflo",     label: "RuFlo",     role: "Execution Swarm",             kind: "tool", fsCheck: "ruflo-folder" },
 ];

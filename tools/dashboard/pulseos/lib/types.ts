@@ -1,4 +1,4 @@
-// Shared types for the PulseOS dashboard.
+// Shared types for the PulseOS dashboard (client + server safe).
 
 export type AgentState = "online" | "offline" | "degraded" | "stub" | "checking";
 export type AgentKind = "provider" | "service" | "tool";
@@ -47,17 +47,21 @@ export interface StatusResponse {
   host: HostInfo;
 }
 
-export type TaskLevel = "info" | "ok" | "warn" | "error";
+export type StreamLevel = "info" | "ok" | "warn" | "error";
+export type StreamSource = "openclaw" | "ruflo" | "gitnexus" | "pulseos";
 
-/** Event shape emitted by the SSE task feed (/api/stream). */
-export interface TaskEvent {
-  type: "task" | "hello";
+/**
+ * Event emitted by the real orchestration event bus over SSE (/api/stream).
+ * Every event originates from a real source — there is no synthetic feed.
+ */
+export interface StreamEvent {
+  type: "event" | "hello";
   id?: string;
   ts: number;
-  /** "demo" for the sample feed; real sources will set their own tag. */
-  source?: string;
-  level?: TaskLevel;
-  agent?: string;
+  source?: StreamSource;
+  level?: StreamLevel;
+  /** Event family, e.g. "serve", "index", "daemon-log", "channel", "session". */
+  kind?: string;
   message?: string;
 }
 
