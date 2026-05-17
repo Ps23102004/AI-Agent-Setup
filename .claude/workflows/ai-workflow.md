@@ -8,6 +8,10 @@ description: Reusable end-to-end workflow. Classify a task, route it through the
 
 The canonical loop for any non-trivial task. Claude Code runs this; the other council members are consulted as roles, not separate processes.
 
+**This is the single canonical entry point.** For any non-trivial task — code edits, research briefs, project work, personal automation — start with `/ai-workflow`. Do not chain `/codex:rescue`, `/ultrareview`, or other slash commands as substitutes; they may appear inside this loop but not in place of it.
+
+**Binding completion gate:** Codex review (Step 6) MUST land an explicit `approve` / `request-changes` / `block` verdict before the Obsidian log (Step 7) is written. The verdict is a required field in the log entry. Logging before Codex returns = the workflow has not completed.
+
 ---
 
 ## Trigger
@@ -113,7 +117,7 @@ Quote any relevant findings back to the user in one block before proceeding.
 
 ---
 
-## Step 6 — Review (Codex)
+## Step 6 — Review (Codex) — binding gate
 
 Codex reads the **full diff or output**, not just the last hunk, and returns one of:
 
@@ -121,19 +125,24 @@ Codex reads the **full diff or output**, not just the last hunk, and returns one
 - **Request changes** — specifics. Loop back to Step 5.
 - **Block** — name the blocker (regression risk, secret, Helix violation, missing test).
 
-No commit / push / publish before Approve.
+**Binding rules:**
+1. No commit / push / publish before `Approve`.
+2. **No Obsidian log entry before Codex has returned a verdict** (`Approve`, `Request changes`, or `Block` — all three are acceptable verdicts to write, but a missing verdict means the loop has not completed).
+3. The verdict text is captured verbatim and included as the `Codex verdict` field in the Step 7 log entry.
+4. On `Block`, the log entry is still written — it records the block and the next step is "address the block, then re-run /ai-workflow."
 
 ---
 
 ## Step 7 — Logging (Obsidian)
 
-Use the `obsidian-log` skill:
+Use the `obsidian-log` skill. **Pre-condition: Step 6 has returned a Codex verdict.** If no verdict, halt and surface this as a workflow incompletion.
 
 - Tool install → `kind: install`, target `AI Setup/04 - Installation Log.md`.
-- Council decision → `kind: decision`, target installation log or project journal.
+- Council decision → `kind: decision`, target installation log or project journal. **Use the canonical template at `AI Setup/Templates/Decision Record.md`** — includes `Question`, `Options considered`, `Decision`, `Dissents`, `Reason`, `Next step`, `Files touched`, `Out of scope (binding)`.
 - Project work → `kind: project`, target the project journal.
+- Light operational note (no council) → the 3-field block in `Templates/Decision Record.md` § Operational note.
 
-Entry must include: what changed, why, files touched, follow-ups.
+Every entry must include: what changed, why, files touched, follow-ups, **and the `Codex verdict` field** (verbatim from Step 6).
 
 ---
 
@@ -165,10 +174,33 @@ When the workflow finishes, print:
 
 ---
 
+## Orchestration & execution layers
+
+`/ai-workflow` stays the single entry point. The tools below are *optional layers* it can call — they never replace the loop or the Codex gate.
+
+| Layer | Tool | Role | Invoke when |
+| --- | --- | --- | --- |
+| Plan / review | **Codex** | Binding planner + reviewer | Always (Step 2 + Step 6) |
+| Execute | **Claude Code** | Operator / coder / writer | Always (Step 5) |
+| Code graph | **GitNexus** | Repo graph + blast radius | Step 3, before non-trivial edits |
+| Gateway | **OpenClaw** | Local gateway — channels (iMessage), skills, cron, dashboard at `http://127.0.0.1:18789/` | Inbound-from-phone / scheduled local tasks |
+| Swarm | **RuFlo** | Parallel multi-agent / swarm executor (`claude-flow` v3) | A task splits into many independent sub-tasks |
+| Agent UI | **Octogent** | Visual dashboard — tentacles + terminals over agents | Watching / driving several agents at once |
+| Debate | **LLM Council** | Multi-model debate + peer-review | High-stakes architecture calls (still ends at Codex) |
+| Offline tier | **Local LLMs** (Ollama) | Fallback / offline / cheap workers — see routing note | No network, cost-sensitive, or bulk grunt work |
+| Memory | **Obsidian** | Long-term memory + operating system | Step 4 + Step 7 |
+
+**Rule:** orchestration layers are conveniences. The binding spine is always **Codex plans → Claude executes → Codex reviews → Obsidian logs**. A swarm run or a council debate is an *input* to Step 5/6, never a substitute for the gate.
+
+Setup + per-tool commands: `06 - AI Setup/AI Council Operating Model.md` and the per-tool setup notes in Obsidian.
+
+---
+
 ## Related
 
 - Obsidian: `AI Setup/05 - AI Council Workflow.md`
 - Obsidian: `AI Setup/06 - Slash Commands.md`
+- Obsidian: `06 - AI Setup/AI Council Operating Model.md`
 - Skill: `~/AI-Agent-Setup/.claude/skills/council-routing.md`
 - Skill: `~/AI-Agent-Setup/.claude/skills/obsidian-log.md`
 - Skill: `~/AI-Agent-Setup/.claude/skills/repo-analysis.md`

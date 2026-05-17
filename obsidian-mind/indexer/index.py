@@ -21,7 +21,7 @@ DEFAULT_DB = Path("~/AI-Agent-Setup/obsidian-mind/memory-db/index.lance").expand
 DEFAULT_LOGS = Path("~/AI-Agent-Setup/obsidian-mind/logs").expanduser()
 TABLE_NAME = "chunks"
 
-EXCLUDE_DIRS = {".obsidian", "graphify-out", "08 - Archive", ".git", ".venv"}
+EXCLUDE_DIRS = {".obsidian", "graphify-out", "11 - Archive", ".git", ".venv"}
 EXCLUDE_FILE_PATTERNS = [
     ".env*",
     "*.secret",

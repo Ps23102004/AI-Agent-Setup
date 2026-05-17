@@ -34,6 +34,8 @@ Write a single, well-structured log entry into the Obsidian vault.
 
 ## Templates
 
+For decision-kind entries, prefer the canonical template at `AI Setup/Templates/Decision Record.md` in the vault — it adds `Files touched` and `Out of scope (binding)` fields that the inline `decision` block below omits. The inline block is the minimum; the Templates file is the recommended shape.
+
 **install**
 ```markdown
 ### YYYY-MM-DD — <title>
