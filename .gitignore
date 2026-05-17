@@ -74,3 +74,8 @@ tools/orchestration/openclaw-official/
 # === Scratch / local dev tooling (not project source) ===
 # experimental/ holds an installed @modelcontextprotocol/inspector dev tool.
 experimental/
+
+# === Claude Code worktrees (transient) ===
+# Temporary git worktrees created by EnterWorktree for isolated sessions.
+# Each is a full checkout of this repo — never track them.
+.claude/worktrees/
