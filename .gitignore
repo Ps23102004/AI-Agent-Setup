@@ -70,3 +70,7 @@ tools/spec-kit/
 tools/orchestration/ruflo/
 tools/orchestration/octogent-dashboard/
 tools/orchestration/openclaw-official/
+
+# === Scratch / local dev tooling (not project source) ===
+# experimental/ holds an installed @modelcontextprotocol/inspector dev tool.
+experimental/
