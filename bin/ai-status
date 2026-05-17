@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+# ai-status — fast read-only health snapshot of the AI Operating System.
+# No side effects. Run anytime: `ai-status`
+set -u
+. "$(cd "$(dirname "$0")" && pwd)/_lib.sh"
+
+[ "${1:-}" = "-h" ] || [ "${1:-}" = "--help" ] && {
+  echo "ai-status — read-only health snapshot of the AI Operating System."
+  exit 0
+}
+
+heading "AI Operating System — Status  ($(date '+%Y-%m-%d %H:%M'))"
+
+section "Core CLIs"
+for t in codex ollama gitnexus claude git node python3; do
+  if have "$t"; then ok  "$(printf '%-9s %s' "$t" "$("$t" --version 2>/dev/null | head -1)")"
+  else                fail "$(printf '%-9s not installed' "$t")"; fi
+done
+
+section "Local models (Ollama)"
+if have ollama && ollama list >/dev/null 2>&1; then
+  for m in deepseek-r1:14b qwen2.5-coder:14b qwen3-coder:30b nomic-embed-text; do
+    if ollama list 2>/dev/null | grep -q "$m"; then ok "$m"; else warn "$m missing"; fi
+  done
+else
+  fail "ollama not responding"
+fi
+
+section "Runtime services"
+gw=$(http_code "http://localhost:18789" 3)
+[ "$gw" = "200" ] && ok "OpenClaw gateway  HTTP $gw (:18789)" || warn "OpenClaw gateway  HTTP $gw (:18789)"
+ol=$(http_code "http://localhost:11434/api/tags" 3)
+[ "$ol" = "200" ] && ok "Ollama API        HTTP $ol (:11434)" || fail "Ollama API        HTTP $ol (:11434)"
+if launchctl list 2>/dev/null | grep -q ai.openclaw.gateway; then
+  ok "launchd ai.openclaw.gateway loaded"
+else
+  warn "launchd ai.openclaw.gateway not loaded"
+fi
+
+section "Memory layer"
+if [ -d "$AIOS_VAULT" ]; then
+  n=$(find "$AIOS_VAULT" -name '*.md' 2>/dev/null | wc -l | tr -d ' ')
+  ok "Obsidian vault    $n notes  ($AIOS_VAULT)"
+else
+  fail "Obsidian vault not found ($AIOS_VAULT)"
+fi
+if [ -d "$AIOS_ROOT/obsidian-mind/memory-db/index.lance" ]; then
+  ok "obsidian-mind index present"
+else
+  warn "obsidian-mind index missing — run: ai-models reindex"
+fi
+[ -f "$HOME/.codex/auth.json" ] && ok "Codex authenticated" || warn "Codex auth.json missing"
+
+section "Repo state ($AIOS_ROOT)"
+if [ -d "$AIOS_ROOT/.git" ]; then
+  cnt=$(git -C "$AIOS_ROOT" status --porcelain 2>/dev/null | wc -l | tr -d ' ')
+  br=$(git -C "$AIOS_ROOT" branch --show-current 2>/dev/null)
+  info "branch $br · $cnt uncommitted change(s)"
+else
+  warn "not a git repo"
+fi
+
+note ""
+note "Deeper validation: ai-test    |    Per-tool help: <wrapper> --help"

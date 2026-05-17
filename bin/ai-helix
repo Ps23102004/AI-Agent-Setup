@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# ai-helix — entry point for Project Helix work (read-only orientation).
+set -u
+. "$(cd "$(dirname "$0")" && pwd)/_lib.sh"
+
+[ "${1:-}" = "-h" ] || [ "${1:-}" = "--help" ] && {
+  echo "ai-helix — print the Project Helix entry point and workflow reminder."
+  exit 0
+}
+
+heading "Project Helix — entry point"
+note "Helix repos are READ-ONLY from this global setup."
+note "Each workspace ([sol] [f2p] [meta]) is isolated — never mix them."
+
+section "Workflow"
+info "1. Open the Helix Task SOP + task note in Obsidian"
+info "2. GitNexus impact check on the target repo   (gitnexus-start <repo>)"
+info "3. Codex plans the work (Helix workflow compliance)"
+info "4. Claude Code executes inside the Helix repo's own CLAUDE.md"
+info "5. Codex Helix review  ->  Obsidian log"
+
+section "Key paths"
+info "SOP:     $AIOS_VAULT/10 - SOPs/"
+info "Notes:   $AIOS_VAULT/04 - Project Helix/"
+info "Prompt:  $AIOS_ROOT/prompts/helix.md"
+
+section "In Claude Code"
+note "Run  /helix  for the guided workflow."

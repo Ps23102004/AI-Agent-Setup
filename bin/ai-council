@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# ai-council — orientation for an AI Council deliberation (read-only).
+set -u
+. "$(cd "$(dirname "$0")" && pwd)/_lib.sh"
+
+[ "${1:-}" = "-h" ] || [ "${1:-}" = "--help" ] && {
+  echo "ai-council — print the AI Council role routing and entry point."
+  exit 0
+}
+
+heading "AI Council — deliberation entry point"
+
+section "Role routing"
+info "ChatGPT  — prompter / synthesizer / workflow writer"
+info "Codex    — planner / manager / reviewer (final gate before commit)"
+info "Claude   — operator / coder / writer / executor"
+info "Gemini   — researcher / coding researcher"
+info "Grok     — critic / social research / math-physics"
+
+section "Defaults by task type"
+info "repo · research · content · university · gamedev · helix · personal"
+info "full table: .claude/skills/council-routing.md"
+
+section "Key paths"
+info "Runtime: $AIOS_ROOT/.claude/workflows/ai-workflow.md"
+info "Prompt:  $AIOS_ROOT/prompts/ai-council.md"
+info "Docs:    $AIOS_VAULT/06 - AI Setup/05 - AI Council Workflow.md"
+
+section "In Claude Code"
+note "Run  /ai-council <decision or task>  for a guided council loop."

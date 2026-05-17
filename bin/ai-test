@@ -1,0 +1,109 @@
+#!/usr/bin/env bash
+# ai-test — AI Operating System validation suite.
+# Runs concrete PASS/WARN/FAIL checks across the whole stack.
+# Usage: ai-test [--quick]   (--quick skips the model-generation + MCP checks)
+# Exit code: 0 if no FAIL, 1 otherwise.
+set -u
+. "$(cd "$(dirname "$0")" && pwd)/_lib.sh"
+
+QUICK=0
+[ "${1:-}" = "--quick" ] && QUICK=1
+[ "${1:-}" = "-h" ] || [ "${1:-}" = "--help" ] && {
+  echo "ai-test [--quick] — validate the AI Operating System stack."
+  echo "  --quick   skip slow model-generation and MCP health checks"
+  exit 0
+}
+
+PASS=0; WARN=0; FAIL=0
+_pass() { PASS=$((PASS+1)); ok   "$1"; }
+_warn() { WARN=$((WARN+1)); warn "$1"; }
+_fail() { FAIL=$((FAIL+1)); fail "$1"; }
+
+heading "AI-OS Validation Suite  ($(date '+%Y-%m-%d %H:%M'))"
+[ "$QUICK" = 1 ] && note "quick mode — model generation + MCP checks skipped"
+
+section "1. Core CLIs"
+for t in codex ollama gitnexus claude git; do
+  if have "$t"; then _pass "$t present — $("$t" --version 2>/dev/null | head -1)"
+  else               _fail "$t not installed"; fi
+done
+
+section "2. Authentication"
+if [ -s "$HOME/.codex/auth.json" ]; then _pass "Codex auth.json present & non-empty"
+else                                     _fail "Codex auth.json missing/empty — run: codex login"; fi
+
+section "3. Local models (Ollama)"
+if [ "$(http_code http://localhost:11434/api/tags 5)" = "200" ]; then
+  _pass "Ollama API responding (:11434)"
+  for m in deepseek-r1:14b qwen2.5-coder:14b qwen3-coder:30b nomic-embed-text; do
+    if ollama list 2>/dev/null | grep -q "$m"; then _pass "model $m present"
+    else                                            _fail "model $m missing — run: ollama pull $m"; fi
+  done
+  # embeddings endpoint needs a request body — probe with one:
+  eb=$(curl -s --max-time 15 http://localhost:11434/api/embeddings \
+        -d '{"model":"nomic-embed-text","prompt":"healthcheck"}' \
+        -o /dev/null -w '%{http_code}' 2>/dev/null || echo 000)
+  [ "$eb" = "200" ] && _pass "embeddings endpoint OK (nomic-embed-text)" \
+                    || _fail "embeddings endpoint HTTP $eb"
+  if [ "$QUICK" = 0 ]; then
+    r=$(curl -s --max-time 60 http://localhost:11434/api/generate \
+         -d '{"model":"qwen2.5-coder:14b","prompt":"reply with: ok","stream":false}' 2>/dev/null)
+    echo "$r" | grep -q '"response"' && _pass "qwen2.5-coder generation OK" \
+                                     || _fail "qwen2.5-coder generation failed/timed out"
+  fi
+else
+  _fail "Ollama API not responding (:11434) — start: brew services start ollama"
+fi
+
+section "4. Runtime services"
+gw=$(http_code http://localhost:18789 3)
+[ "$gw" = "200" ] && _pass "OpenClaw gateway HTTP $gw (:18789)" \
+                  || _warn "OpenClaw gateway HTTP $gw (:18789)"
+if launchctl list 2>/dev/null | grep -q ai.openclaw.gateway; then
+  _pass "launchd ai.openclaw.gateway loaded"
+else
+  _warn "launchd ai.openclaw.gateway not loaded"
+fi
+
+section "5. Memory layer"
+[ -d "$AIOS_VAULT" ] && _pass "Obsidian vault present ($AIOS_VAULT)" \
+                     || _fail "Obsidian vault missing ($AIOS_VAULT)"
+om="$AIOS_ROOT/obsidian-mind"
+[ -x "$om/.venv/bin/python" ] && _pass "obsidian-mind venv present" \
+                              || _fail "obsidian-mind venv missing"
+[ -d "$om/memory-db/index.lance" ] && _pass "obsidian-mind index present" \
+                                   || _warn "obsidian-mind index missing — run: ai-models reindex <folder>"
+[ -f "$om/mcp-server/server.py" ] && _pass "obsidian-mind MCP server file present" \
+                                  || _fail "obsidian-mind MCP server missing"
+
+if [ "$QUICK" = 0 ] && have claude; then
+  section "6. MCP servers (live health check — may take ~15s)"
+  ml=$(claude mcp list 2>/dev/null)
+  for s in gitnexus obsidian-mind playwright; do
+    if echo "$ml" | grep -E "^${s}:" | grep -q "Connected"; then _pass "MCP $s connected"
+    else                                                         _warn "MCP $s not connected"; fi
+  done
+fi
+
+section "7. Command system"
+miss=0
+for w in ai-status ai-test ai-helix ai-council ai-project ai-ingest ai-models openclaw-local gitnexus-start; do
+  [ -x "$AIOS_BIN/$w" ] || { miss=$((miss+1)); _fail "wrapper bin/$w missing or not executable"; }
+done
+[ "$miss" = 0 ] && _pass "all 9 bin/ wrappers present & executable"
+cc=$(find "$AIOS_ROOT/.claude/commands" -name '*.md' 2>/dev/null | wc -l | tr -d ' ')
+[ "$cc" -ge 12 ] && _pass ".claude/commands — $cc slash commands" \
+                 || _warn ".claude/commands — only $cc slash command(s)"
+pc=$(find "$AIOS_ROOT/prompts" -name '*.md' 2>/dev/null | wc -l | tr -d ' ')
+[ "$pc" -ge 7 ] && _pass "prompts/ — $pc master prompts" \
+                || _warn "prompts/ — only $pc master prompt(s)"
+
+heading "Summary"
+printf '  %sPASS %d%s   %sWARN %d%s   %sFAIL %d%s\n' \
+  "$C_GRN" "$PASS" "$C_RESET" "$C_YEL" "$WARN" "$C_RESET" "$C_RED" "$FAIL" "$C_RESET"
+if [ "$FAIL" -gt 0 ]; then
+  note "Validation FAILED — address the FAIL lines above."
+  exit 1
+fi
+note "Validation passed${WARN:+ (with $WARN warning(s))}."
+exit 0

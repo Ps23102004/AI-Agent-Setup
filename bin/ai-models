@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+# ai-models — local LLM (Ollama) + obsidian-mind semantic-memory helper.
+set -u
+. "$(cd "$(dirname "$0")" && pwd)/_lib.sh"
+
+DEF_CODER="${AIOS_CODER_MODEL:-qwen2.5-coder:14b}"
+DEF_REASON="${AIOS_REASON_MODEL:-deepseek-r1:14b}"
+OM="$AIOS_ROOT/obsidian-mind"
+
+usage() {
+  cat <<EOF
+ai-models — local model + semantic-memory helper
+
+  ai-models                  list installed models + their AI-OS roles
+  ai-models run <m> <text>   run prompt <text> on model <m>
+  ai-models ask <text>       run on the default coder model ($DEF_CODER)
+  ai-models think <text>     run on the reasoning model ($DEF_REASON)
+  ai-models search <query>   semantic search the Obsidian vault
+  ai-models reindex <fldr>   rebuild obsidian-mind index for a vault folder
+EOF
+}
+
+cmd="${1:-list}"; shift 2>/dev/null || true
+case "$cmd" in
+  list|"")
+    heading "Local models (Ollama)"
+    ollama list 2>/dev/null || { fail "ollama not responding"; exit 1; }
+    note ""
+    note "Roles:  qwen3-coder:30b = heavy coding    qwen2.5-coder:14b = fast coding"
+    note "        deepseek-r1:14b = reasoning       nomic-embed-text  = embeddings"
+    ;;
+  run)
+    m="${1:-}"; shift 2>/dev/null || true
+    [ -n "$m" ] || { fail "usage: ai-models run <model> <text>"; exit 1; }
+    ollama run "$m" "$*" ;;
+  ask)   [ -n "${*:-}" ] || { fail "usage: ai-models ask <text>"; exit 1; }
+         ollama run "$DEF_CODER" "$*" ;;
+  think) [ -n "${*:-}" ] || { fail "usage: ai-models think <text>"; exit 1; }
+         ollama run "$DEF_REASON" "$*" ;;
+  search)
+    [ -x "$OM/.venv/bin/python" ] || { fail "obsidian-mind venv missing"; exit 1; }
+    [ -n "${*:-}" ] || { fail "usage: ai-models search <query>"; exit 1; }
+    "$OM/.venv/bin/python" "$OM/scripts/search.py" "$*" --limit 8 ;;
+  reindex)
+    [ -n "${*:-}" ] || { fail "usage: ai-models reindex \"<vault folder>\""; exit 1; }
+    [ -x "$OM/.venv/bin/python" ] || { fail "obsidian-mind venv missing"; exit 1; }
+    extra=""; case "$*" in *Helix*) extra="--allow-helix";; esac
+    heading "Reindexing vault folder: $*"
+    "$OM/.venv/bin/python" "$OM/scripts/rebuild.py" --folder "$*" $extra ;;
+  -h|--help|help) usage ;;
+  *) fail "unknown subcommand: $cmd"; usage; exit 1 ;;
+esac

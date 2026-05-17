@@ -59,3 +59,14 @@ memory-db/
 # === Browser session profiles for council orchestration ===
 # (defensive duplicate of tools/browser-orchestration/.gitignore)
 tools/browser-orchestration/profiles/
+
+# === Vendored third-party clones (DO NOT track) ===
+# These are upstream repos cloned locally as reference / future layers.
+# Each carries its own nested .git/ — tracking them would swallow nested
+# repos and bloat this repo. They are regenerable via `git clone`.
+# Pinned upstreams are recorded in tools/orchestration/VENDORED.md.
+tools/mcp-servers/
+tools/spec-kit/
+tools/orchestration/ruflo/
+tools/orchestration/octogent-dashboard/
+tools/orchestration/openclaw-official/

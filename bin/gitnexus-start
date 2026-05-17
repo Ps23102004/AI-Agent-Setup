@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# gitnexus-start — build the GitNexus knowledge graph for a repo.
+# Usage: gitnexus-start [path]   (defaults to current directory)
+set -u
+. "$(cd "$(dirname "$0")" && pwd)/_lib.sh"
+
+[ "${1:-}" = "-h" ] || [ "${1:-}" = "--help" ] && {
+  echo "gitnexus-start [path] — index a repo with GitNexus (full analysis)."
+  echo "  then: gitnexus status | gitnexus impact <symbol> | gitnexus query <concept>"
+  exit 0
+}
+
+have gitnexus || { fail "gitnexus not installed"; exit 1; }
+TARGET="${1:-$PWD}"
+[ -d "$TARGET/.git" ] || warn "$TARGET is not a git repo — analysis may be limited"
+
+heading "GitNexus — analyzing $TARGET"
+gitnexus analyze "$TARGET" || { fail "gitnexus analyze failed"; exit 1; }
+echo
+gitnexus status 2>/dev/null || true
+note ""
+note "Next:  gitnexus impact <symbol>   gitnexus query <concept>   gitnexus list"

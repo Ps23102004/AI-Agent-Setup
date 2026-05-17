@@ -2,7 +2,8 @@
 
 Local semantic-memory layer over the Obsidian vault.
 
-**Phase 3 of the AI setup.** Currently: dependencies installed, code not yet written.
+**Phase 3 of the AI setup.** Status: built and operational — indexer, search CLI, and
+MCP server are all running. Registered as the `obsidian-mind` MCP server in Claude Code.
 
 ---
 
@@ -20,8 +21,9 @@ Local semantic-memory layer over the Obsidian vault.
 | Rebuild CLI              | ✅ `scripts/rebuild.py --folder "<name>"`                            |
 | Search CLI               | ✅ `scripts/search.py "<query>" --limit N`                           |
 | First indexed folder     | ✅ `AI Setup/` — 8 files, 93 chunks, 0 embed failures (2026-05-10)   |
-| MCP server               | ⏳ not built                                                          |
-| Full vault scan          | ⏳ not run (intentional)                                              |
+| MCP server               | ✅ built — `mcp-server/server.py`, registered + connected in Claude Code |
+| Indexed folders          | ✅ multi-folder index live (rebuilt 2026-05-16)                       |
+| Full vault scan          | ⏳ not run (intentional — folders indexed on demand)                  |
 
 ## Quick commands
 
@@ -49,9 +51,10 @@ python scripts/search.py "council" --folders "AI Setup" "05 - AI Workflow"
 ~/AI-Agent-Setup/obsidian-mind/
 ├── README.md              ← this file
 ├── .venv/                 ← project-local Python virtualenv (Python 3.14.4)
-├── indexer/               ← future: chunker, embedder client, index writer
-├── memory-db/             ← future: LanceDB tables live here
-├── scripts/               ← future: rebuild / refresh / search CLI scripts
+├── indexer/               ← chunker, embedder client, index writer
+├── mcp-server/            ← MCP stdio server (server.py, tools, cli)
+├── memory-db/             ← LanceDB tables (gitignored — regenerable)
+├── scripts/               ← rebuild / build_fts / search CLI scripts
 └── logs/                  ← rebuild + search logs
 ```
 

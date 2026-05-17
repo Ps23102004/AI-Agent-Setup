@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# openclaw-local — local control surface for the OpenClaw gateway (port 18789).
+set -u
+. "$(cd "$(dirname "$0")" && pwd)/_lib.sh"
+
+LOG="$HOME/.openclaw/logs/gateway.log"
+LABEL="ai.openclaw.gateway"
+
+usage() {
+  cat <<EOF
+openclaw-local — OpenClaw gateway control (local, port 18789)
+
+  openclaw-local            status (default)
+  openclaw-local status     gateway HTTP + launchd state + CLI version
+  openclaw-local logs [n]   tail the last n lines of the gateway log (default 40)
+  openclaw-local open       open the Control UI in a browser
+  openclaw-local restart    restart the gateway launchd service
+EOF
+}
+
+cmd="${1:-status}"
+case "$cmd" in
+  status|"")
+    heading "OpenClaw gateway"
+    gw=$(http_code http://localhost:18789 3)
+    [ "$gw" = "200" ] && ok "gateway HTTP $gw (:18789)" || fail "gateway HTTP $gw (:18789)"
+    if launchctl list 2>/dev/null | grep -q "$LABEL"; then ok "launchd $LABEL loaded"
+    else warn "launchd $LABEL not loaded"; fi
+    have openclaw && info "global CLI: $(openclaw --version 2>/dev/null | tail -1)"
+    [ -f "$LOG" ] && info "log: $LOG"
+    ;;
+  logs)
+    [ -f "$LOG" ] && tail -n "${2:-40}" "$LOG" || fail "no log at $LOG"
+    ;;
+  open)
+    open "http://localhost:18789" 2>/dev/null && ok "opened Control UI" \
+      || fail "could not open browser"
+    ;;
+  restart)
+    heading "Restarting OpenClaw gateway"
+    launchctl kickstart -k "gui/$(id -u)/$LABEL" 2>/dev/null \
+      && ok "restart issued — re-check with: openclaw-local status" \
+      || fail "restart failed (is the launch agent loaded?)"
+    ;;
+  -h|--help|help) usage ;;
+  *) fail "unknown subcommand: $cmd"; usage; exit 1 ;;
+esac

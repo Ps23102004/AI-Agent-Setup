@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# ai-project — onboard into a project repo (read-only summary).
+# Usage: ai-project [path]   (defaults to current directory)
+set -u
+. "$(cd "$(dirname "$0")" && pwd)/_lib.sh"
+
+[ "${1:-}" = "-h" ] || [ "${1:-}" = "--help" ] && {
+  echo "ai-project [path] — print a read-only onboarding summary for a project."
+  exit 0
+}
+
+TARGET="${1:-$PWD}"
+heading "Project onboarding — $TARGET"
+[ -d "$TARGET" ] || { fail "no such directory"; exit 1; }
+
+section "Repo"
+if [ -d "$TARGET/.git" ]; then
+  info "branch:  $(git -C "$TARGET" branch --show-current 2>/dev/null)"
+  info "commits: $(git -C "$TARGET" rev-list --count HEAD 2>/dev/null)"
+  info "dirty:   $(git -C "$TARGET" status --porcelain 2>/dev/null | wc -l | tr -d ' ') file(s)"
+  info "last:    $(git -C "$TARGET" log -1 --oneline 2>/dev/null)"
+else
+  warn "not a git repository"
+fi
+
+section "Project rules"
+for f in CLAUDE.md AGENTS.md README.md; do
+  [ -f "$TARGET/$f" ] && ok "$f present" || info "$f absent"
+done
+
+section "Next steps"
+info "1. Read CLAUDE.md / AGENTS.md before editing"
+info "2. gitnexus-start \"$TARGET\"   (build the repo graph)"
+info "3. In Claude Code:  /project"
+info "Prompt: $AIOS_ROOT/prompts/project-onboarding.md"

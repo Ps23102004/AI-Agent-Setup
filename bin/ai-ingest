@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# ai-ingest — orientation for ingesting knowledge into the Obsidian vault.
+# Usage: ai-ingest [source]
+set -u
+. "$(cd "$(dirname "$0")" && pwd)/_lib.sh"
+
+[ "${1:-}" = "-h" ] || [ "${1:-}" = "--help" ] && {
+  echo "ai-ingest [source] — print the knowledge-ingest pipeline orientation."
+  exit 0
+}
+
+heading "Knowledge ingest — entry point"
+SRC="${1:-}"
+[ -n "$SRC" ] && info "source: $SRC"
+
+section "Pipeline"
+info "1. Identify source  (export / doc / paper / transcript / URL)"
+info "2. Triage  -> 00 - Inbox   (raw transcripts stay OUT of the graph)"
+info "3. Curate  -> distilled notes with  source:  frontmatter"
+info "4. Link    -> Dashboard / Wiki / SOPs / source index"
+info "5. Reindex -> ai-models reindex \"<folder>\""
+
+section "Key paths"
+info "Inbox:   $AIOS_VAULT/00 - Inbox/"
+info "Wiki:    $AIOS_VAULT/07 - Wiki/Source Indexes/"
+info "Prompt:  $AIOS_ROOT/prompts/knowledge-ingest.md"
+
+section "In Claude Code"
+note "Run  /ingest <source>  for the guided ingest workflow."
