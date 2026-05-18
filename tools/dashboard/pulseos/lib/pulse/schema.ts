@@ -199,3 +199,41 @@ export interface Strand {
 }
 
 export type StrandStepState = "done" | "current" | "pending" | "blocked";
+
+// ── Session ledger ──────────────────────────────────────────────────────────
+
+/**
+ * One run's current state, derived from its events. The session ledger answers
+ * "what is each PulseOS run doing?" — it is computed, never stored, and is a
+ * pure function of the append-only event log plus the Hub registry.
+ */
+export interface SessionLedgerEntry {
+  taskId: string;
+  /** Hub task title if the task is registered, else the task id itself. */
+  title: string;
+  /** Hub task project if registered, else "unregistered". */
+  project: string;
+  /** Whether the task id is present in the Hub registry. */
+  registered: boolean;
+  /** Derived task status — a function of the event log, never stored. */
+  status: TaskStatus;
+  eventCount: number;
+  /** Timestamp of the first / most-recent event for this task. */
+  firstTs: string;
+  lastTs: string;
+  /** The most-recent event — what the run last did. */
+  lastEventType: PulseEventType;
+  lastSummary: string;
+  /** Rail of the most-recent event — where the run currently is. */
+  currentRail: PulseRail;
+  /** The strand template this run is matched against. */
+  strandName: string;
+  stepsDone: number;
+  stepsTotal: number;
+  /**
+   * Strand checkpoints the run has effectively passed (a later step is done)
+   * but whose own marking event was never emitted — gaps in the event log.
+   * Each entry is a `rail · action` label.
+   */
+  missingCheckpoints: string[];
+}

@@ -14,6 +14,7 @@ import {
   type PulseEvent,
   type PulseGraph,
   type PulseRail,
+  type SessionLedgerEntry,
   type Strand,
   type StrandStepState,
   type TaskStatus,
@@ -367,4 +368,82 @@ export function mergeLiveness(
       return { ...a, liveness: info.liveness, note: info.note ?? a.note };
     }),
   };
+}
+
+// ── Session ledger ──────────────────────────────────────────────────────────
+
+/** Task statuses that mean a run is finished — sorted last in the ledger. */
+const FINISHED_STATUSES: ReadonlySet<TaskStatus> = new Set<TaskStatus>(["done", "failed"]);
+
+/**
+ * Derive the session ledger: one entry per distinct `task_id` seen in the
+ * event log — "what is each PulseOS run doing right now?".
+ *
+ * Pure: a function of Hub state + the event log, no I/O. A `task_id` that has
+ * events but is absent from the Hub registry still gets an entry (marked
+ * `registered: false`) — the ledger never hides a real run. Each entry's
+ * status, strand progress, and missing checkpoints are themselves derived from
+ * the same append-only log, so the ledger stores nothing.
+ *
+ * Entries are ordered active-runs-first, then most-recent activity first.
+ */
+export function deriveSessionLedger(
+  hub: HubState,
+  events: PulseEvent[],
+): SessionLedgerEntry[] {
+  // Group events by task_id, preserving every distinct id seen in the log.
+  const byTask = new Map<string, PulseEvent[]>();
+  for (const e of events) {
+    const list = byTask.get(e.task_id);
+    if (list) list.push(e);
+    else byTask.set(e.task_id, [e]);
+  }
+
+  const entries: SessionLedgerEntry[] = [];
+  for (const [taskId, taskEvents] of byTask) {
+    const ordered = [...taskEvents].sort((a, b) => a.seq - b.seq);
+    const first = ordered[0];
+    const last = ordered[ordered.length - 1];
+
+    const hubTask = hub.tasks.find((t) => t.id === taskId);
+    const project = hubTask?.project ?? "unregistered";
+
+    const strand = strandForProject(project);
+    const states = deriveStrandProgress(strand, taskId, events);
+    const stepsDone = states.filter((s) => s === "done").length;
+
+    // A checkpoint is "missing" when the run has effectively passed it (its
+    // step is done because a later step completed) but its own marking event
+    // was never emitted — a gap in the log, not an executable concern.
+    const seenTypes = new Set(ordered.map((e) => e.type));
+    const missingCheckpoints = strand.steps
+      .filter((step, i) => step.marks !== undefined && states[i] === "done" && !seenTypes.has(step.marks))
+      .map((step) => `${step.rail} · ${step.action}`);
+
+    entries.push({
+      taskId,
+      title: hubTask?.title ?? taskId,
+      project,
+      registered: hubTask !== undefined,
+      status: deriveTaskStatus(taskId, events),
+      eventCount: ordered.length,
+      firstTs: first.ts,
+      lastTs: last.ts,
+      lastEventType: last.type,
+      lastSummary: last.summary,
+      currentRail: last.rail,
+      strandName: strand.name,
+      stepsDone,
+      stepsTotal: strand.steps.length,
+      missingCheckpoints,
+    });
+  }
+
+  // Active runs first; within each group, most-recent activity first.
+  return entries.sort((a, b) => {
+    const aFinished = FINISHED_STATUSES.has(a.status) ? 1 : 0;
+    const bFinished = FINISHED_STATUSES.has(b.status) ? 1 : 0;
+    if (aFinished !== bFinished) return aFinished - bFinished;
+    return b.lastTs.localeCompare(a.lastTs);
+  });
 }

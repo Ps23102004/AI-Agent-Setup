@@ -4,12 +4,13 @@ import { describe, expect, it } from "vitest";
 
 import {
   deriveGraph,
+  deriveSessionLedger,
   deriveStrandProgress,
   deriveTaskStatus,
   mergeLiveness,
   strandForProject,
 } from "./derive";
-import type { HubState } from "./schema";
+import type { HubState, PulseEvent } from "./schema";
 import { parseEventLog } from "./validate";
 
 const events = parseEventLog(
@@ -133,5 +134,78 @@ describe("mergeLiveness", () => {
 
   it("an empty map yields equivalent agents", () => {
     expect(mergeLiveness(hub, {}).agents).toEqual(hub.agents);
+  });
+});
+
+describe("deriveSessionLedger", () => {
+  /** A synthetic event — minimal valid PulseEvent with overridable fields. */
+  function ev(over: Partial<PulseEvent> & { seq: number }): PulseEvent {
+    return {
+      id: `evt-synthetic-${over.seq}`,
+      ts: "2026-05-18T00:00:00Z",
+      type: "agent.started",
+      task_id: "task-unregistered-x",
+      rail: "codex",
+      summary: "synthetic event",
+      severity: "info",
+      payload: {},
+      ...over,
+    };
+  }
+
+  it("derives one entry per distinct task_id — fixture has a single run", () => {
+    const ledger = deriveSessionLedger(hub, events);
+    expect(ledger).toHaveLength(1);
+    expect(ledger[0].taskId).toBe(TASK);
+  });
+
+  it("carries the registered task's Hub identity, status, and strand progress", () => {
+    const [entry] = deriveSessionLedger(hub, events);
+    expect(entry.registered).toBe(true);
+    expect(entry.project).toBe("helix");
+    expect(entry.status).toBe("done");
+    expect(entry.eventCount).toBe(14);
+    expect(entry.strandName).toBe("Helix Task Strand");
+    expect(entry.stepsDone).toBe(entry.stepsTotal);
+    expect(entry.missingCheckpoints).toEqual([]);
+  });
+
+  it("reports the most-recent event as the run's current position", () => {
+    const [entry] = deriveSessionLedger(hub, events);
+    expect(entry.lastEventType).toBe("task.completed");
+    expect(entry.currentRail).toBe("claude");
+    expect(entry.lastTs).toBe("2026-05-17T09:41:00Z");
+  });
+
+  it("still surfaces a run whose task_id is absent from the Hub registry", () => {
+    const orphan = [
+      ev({ seq: 0, type: "task.created", task_id: "task-orphan", rail: "claude" }),
+      ev({ seq: 1, type: "claude.execution.started", task_id: "task-orphan", rail: "claude" }),
+    ];
+    const [entry] = deriveSessionLedger(hub, orphan);
+    expect(entry.registered).toBe(false);
+    expect(entry.title).toBe("task-orphan");
+    expect(entry.project).toBe("unregistered");
+    expect(entry.status).toBe("running");
+  });
+
+  it("flags a checkpoint whose marking event was never emitted", () => {
+    // Drop the gitnexus.analysis event: the strand step is still 'done'
+    // (later steps completed) but its own mark is missing from the log.
+    const withGap = events.filter((e) => e.type !== "gitnexus.analysis");
+    const [entry] = deriveSessionLedger(hub, withGap);
+    expect(entry.missingCheckpoints).toContain("gitnexus · Impact / blast radius");
+  });
+
+  it("orders active runs ahead of finished ones", () => {
+    const active = ev({ seq: 100, type: "agent.started", task_id: "task-active", rail: "codex" });
+    const ledger = deriveSessionLedger(hub, [...events, active]);
+    expect(ledger).toHaveLength(2);
+    expect(ledger[0].taskId).toBe("task-active"); // running — sorted first
+    expect(ledger[1].taskId).toBe(TASK); // done — sorted last
+  });
+
+  it("returns an empty ledger when there are no events", () => {
+    expect(deriveSessionLedger(hub, [])).toEqual([]);
   });
 });
