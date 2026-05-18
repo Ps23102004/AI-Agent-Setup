@@ -1,0 +1,16 @@
+{
+  "$comment": "AI-OS local LLM router config (Phase 4). ADVISORY ONLY — the router invokes local Ollama models for suggestions; output is never applied and local models have no tool authority.",
+  "ollamaUrl": "http://localhost:11434",
+  "timeoutMs": 120000,
+  "maxRetries": 2,
+  "maxPromptChars": 24000,
+  "routing": {
+    "code-assist": { "primary": "qwen2.5-coder:14b", "fallbacks": ["qwen3-coder:30b", "deepseek-r1:14b"] },
+    "reasoning":   { "primary": "deepseek-r1:14b",    "fallbacks": ["qwen3-coder:30b"] },
+    "plan":        { "primary": "deepseek-r1:14b",    "fallbacks": ["qwen2.5-coder:14b"] },
+    "critique":    { "primary": "deepseek-r1:14b",    "fallbacks": ["qwen2.5-coder:14b"] },
+    "summarize":   { "primary": "qwen2.5-coder:14b",  "fallbacks": ["deepseek-r1:14b"] },
+    "classify":    { "primary": "qwen2.5-coder:14b",  "fallbacks": ["deepseek-r1:14b"] },
+    "draft":       { "primary": "qwen2.5-coder:14b",  "fallbacks": ["qwen3-coder:30b"] }
+  }
+}
