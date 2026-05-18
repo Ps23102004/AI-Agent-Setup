@@ -21,6 +21,7 @@ import { join } from "node:path";
 import { parseActionResults } from "@/lib/pulse/action-gateway";
 import type { ActionResult } from "@/lib/pulse/actions";
 import { parseGrantLedger, type ApprovalGrant } from "@/lib/pulse/approval-bridge";
+import { parseBrowserPlanLog, type BrowserPlan } from "@/lib/pulse/browser-plan";
 import {
   parseControlLog,
   type ControlledActionResult,
@@ -111,6 +112,12 @@ export interface ObserverPayload {
    * faked and has no fixture fallback.
    */
   octogent: OctogentState;
+  /**
+   * The browser-plan log (Phase 21) — `.pulseos/browser-plans.jsonl`,
+   * newest-first. Each `BrowserPlan` proposes ONE read-only browser action.
+   * Read-only display: PulseOS plans; it never opens a browser.
+   */
+  browserPlans: BrowserPlan[];
   /** Whether `events` came from the local runtime log or the fixture. */
   eventSource: EventSource;
   /** Whether Hub node liveness is real or from the fixture. */
@@ -238,6 +245,26 @@ function readKillSwitch(): boolean {
   }
 }
 
+/** The local browser-plan log written by `pulse-browser-plan` (git-ignored). */
+function browserPlansPath(): string {
+  return join(process.cwd(), ".pulseos", "browser-plans.jsonl");
+}
+
+/**
+ * Read the local browser-plan log (Phase 21), newest-first. Read-only and
+ * defensive. PulseOS never writes this log; `pulse-browser-plan` is the only
+ * writer and stays manual.
+ */
+function readBrowserPlans(): BrowserPlan[] {
+  try {
+    const path = browserPlansPath();
+    if (!existsSync(path)) return [];
+    return parseBrowserPlanLog(readFileSync(path, "utf8")).reverse();
+  } catch {
+    return [];
+  }
+}
+
 /**
  * Read the local runtime event log if it exists. Returns its raw content, or
  * `null` when there is no log (which triggers the fixture fallback). Read-only
@@ -341,6 +368,7 @@ export function loadObserverPayload(): ObserverPayload {
     controlResults: readControlResults(),
     killSwitchEngaged: readKillSwitch(),
     octogent: unreachableOctogent("not probed — sync payload (use loadObserverPayloadLive)"),
+    browserPlans: readBrowserPlans(),
     livenessSource: "fixture",
     generatedAt: new Date().toISOString(),
   };

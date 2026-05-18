@@ -7,6 +7,7 @@ import { Eye, ShieldCheck } from "lucide-react";
 import { ActionResults } from "@/components/observer/action-results";
 import { AdvisoryFeed } from "@/components/observer/advisory-feed";
 import { ApprovalBridge } from "@/components/observer/approval-bridge";
+import { BrowserPlans } from "@/components/observer/browser-plans";
 import { ApprovalStatus } from "@/components/observer/approval-status";
 import { ControlledActions } from "@/components/observer/controlled-actions";
 import { CouncilRoles } from "@/components/observer/council-roles";
@@ -35,6 +36,7 @@ import {
 import type { ActionResult } from "@/lib/pulse/actions";
 import type { ApprovalIntent } from "@/lib/pulse/approvals";
 import type { ApprovalGrant } from "@/lib/pulse/approval-bridge";
+import type { BrowserPlan } from "@/lib/pulse/browser-plan";
 import type { CouncilRun } from "@/lib/pulse/council";
 import type { ControlledActionResult } from "@/lib/pulse/controlled-actions";
 import type { ModelInvocation } from "@/lib/pulse/model-adapter";
@@ -123,6 +125,7 @@ export function Observer({
   controlResults,
   killSwitchEngaged,
   octogent,
+  browserPlans,
   eventSource,
   livenessSource,
 }: {
@@ -140,6 +143,7 @@ export function Observer({
   controlResults: ControlledActionResult[];
   killSwitchEngaged: boolean;
   octogent: OctogentState;
+  browserPlans: BrowserPlan[];
   eventSource: EventSource;
   livenessSource: LivenessSource;
 }) {
@@ -244,6 +248,10 @@ export function Observer({
 
       <div className="mt-4">
         <ControlledActions results={controlResults} killSwitchEngaged={killSwitchEngaged} />
+      </div>
+
+      <div className="mt-4">
+        <BrowserPlans plans={browserPlans} />
       </div>
 
       <div className="mt-4">
