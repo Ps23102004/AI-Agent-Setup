@@ -21,7 +21,8 @@
     "browser-plan": "node scripts/pulse-browser-plan.mjs",
     "memory": "node scripts/pulse-memory.mjs",
     "demo": "node scripts/pulse-demo.mjs",
-    "web": "node scripts/pulse-web.mjs"
+    "web": "node scripts/pulse-web.mjs",
+    "phone-live": "node scripts/pulse-phone-live.mjs"
   },
   "dependencies": {
     "clsx": "^2.1.1",

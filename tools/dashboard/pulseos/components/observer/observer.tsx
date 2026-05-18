@@ -24,6 +24,7 @@ import { NodeGraph } from "@/components/observer/node-graph";
 import { OctogentPanel } from "@/components/observer/octogent-panel";
 import { NotificationReadiness } from "@/components/observer/notification-readiness";
 import { NotificationTransport } from "@/components/observer/notification-transport";
+import { PhoneLive } from "@/components/observer/phone-live";
 import { PhoneSends } from "@/components/observer/phone-sends";
 import { RailAudit } from "@/components/observer/rail-audit";
 import { SessionLedger } from "@/components/observer/session-ledger";
@@ -48,6 +49,7 @@ import type { FeedbackSummary } from "@/lib/pulse/feedback";
 import type { MemorySummary } from "@/lib/pulse/memory";
 import type { ModelInvocation } from "@/lib/pulse/model-adapter";
 import type { OctogentState } from "@/lib/pulse/octogent";
+import type { PhoneLiveSendRecord, PhoneLiveSummary } from "@/lib/pulse/phone-live";
 import type { WebCallSummary, WebProviderCall } from "@/lib/pulse/web-provider";
 import { deriveNotifications } from "@/lib/pulse/notify";
 import type { PhoneSendRecord } from "@/lib/pulse/phone-dispatch";
@@ -133,6 +135,8 @@ export function Observer({
   webCalls,
   webCallSummary,
   phoneSends,
+  phoneLiveSends,
+  phoneLiveSummary,
   approvalGrants,
   controlResults,
   killSwitchEngaged,
@@ -157,6 +161,8 @@ export function Observer({
   webCalls: WebProviderCall[];
   webCallSummary: WebCallSummary;
   phoneSends: PhoneSendRecord[];
+  phoneLiveSends: PhoneLiveSendRecord[];
+  phoneLiveSummary: PhoneLiveSummary;
   approvalGrants: ApprovalGrant[];
   controlResults: ControlledActionResult[];
   killSwitchEngaged: boolean;
@@ -248,6 +254,10 @@ export function Observer({
 
       <div className="mt-4">
         <PhoneSends sends={phoneSends} />
+      </div>
+
+      <div className="mt-4">
+        <PhoneLive sends={phoneLiveSends} summary={phoneLiveSummary} />
       </div>
 
       <div className="mt-4">

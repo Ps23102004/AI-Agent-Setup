@@ -33,8 +33,20 @@ This is the in-repo draft; the same entry is mirrored to the vault log.
     stored. The live call was **exercised**: a real HTTPS request reached
     `api.openai.com`, authenticated, and returned HTTP 429 (account quota
     exhausted) — handled gracefully ($0 cost, honest `error` record, no crash).
-    A `WebCalls` panel displays each call marked real/mock + advisory. *(Phase
-    26–27 entries appended below as each is built.)*
+    A `WebCalls` panel displays each call marked real/mock + advisory.
+  - **26 — Real outbound phone notification (gated):** `phone-live.ts` +
+    `pulse-phone-live` CLI. Builds the gated live path: a stricter 9-gate
+    OpenClaw/iMessage readiness proof and a send that *can* transmit a real
+    checkpoint notification — but only when EVERY gate is met. A real read-only
+    probe ran: gateway reachable on `:18789` (an improvement over Phase 13), but
+    the build is the stale `2026.2.3-1`, FDA unconfirmed, iMessage unverified,
+    no recipient allowlist, no `phone-live` grant → **6 of 9 gates unmet ⇒
+    DRY-RUN**. One `task-completed --live` send was exercised; it correctly
+    stayed dry-run — message rendered, nothing transmitted, no iMessage sent.
+    Outbound-only: no inbound reader, no reply parser, forbidden-key guard
+    rejects inbound shapes and raw phone-number keys. A `PhoneLive` panel marks
+    each attempt delivered/failed/dry-run/blocked honestly. *(Phase 27 entry
+    appended below.)*
 
 - **Real / mock / blocked status:**
   | Capability | Status |
@@ -46,7 +58,10 @@ This is the in-repo draft; the same entry is mirrored to the vault log.
   | Successful advisory web response | **BLOCKED** — OpenAI account quota exhausted (HTTP 429); $0 cost |
   | Web mock path (default) | **MOCK** — deterministic, no network/key/cost |
   | Gemini / Grok live paths | **GATED** — registered, `liveEnabled:false` (one web rail, no fan-out) |
-  | Real outbound phone notification (Phase 26) | *(pending — see appended entry)* |
+  | Phone live-readiness probe + gate matrix (`pulse-phone-live probe`) | **REAL** — read-only OpenClaw probe; gateway reachable on :18789 |
+  | Outbound phone notification | **DRY-RUN** — 6 of 9 readiness gates unmet (stale build, no FDA, no allowlist); no iMessage sent |
+  | Real iMessage delivery | **BLOCKED** — needs canonical OpenClaw build, FDA, recipient allowlist, `phone-live` grant (operator steps) |
+  | Inbound phone control | **BLOCKED** — permanently out of scope; no reader, no reply parser |
   | Neural-brain UI (Phase 27) | *(pending — see appended entry)* |
 
 - **Files (Phase 24):** `lib/pulse/feedback.ts` (+ `feedback.test.ts`),

@@ -50,6 +50,12 @@ import {
 import { parseInvocationLog, type ModelInvocation } from "@/lib/pulse/model-adapter";
 import { unreachableOctogent, type OctogentState } from "@/lib/pulse/octogent";
 import { parsePhoneSendLog, type PhoneSendRecord } from "@/lib/pulse/phone-dispatch";
+import {
+  parsePhoneLiveSendLog,
+  summarizePhoneLiveSends,
+  type PhoneLiveSendRecord,
+  type PhoneLiveSummary,
+} from "@/lib/pulse/phone-live";
 import type {
   EventSource,
   HubState,
@@ -123,6 +129,16 @@ export interface ObserverPayload {
    * transmitted; the dashboard has no inbound surface.
    */
   phoneSends: PhoneSendRecord[];
+  /**
+   * The gated live outbound-notification log (Phase 26) —
+   * `.pulseos/phone-live-sends.jsonl`, newest-first. Each `PhoneLiveSendRecord`
+   * honestly records whether a checkpoint notification was `delivered`,
+   * `failed`, previewed (`dry-run`), or `blocked`. Read-only display:
+   * outbound-only, no inbound surface; a live send needs every readiness gate.
+   */
+  phoneLiveSends: PhoneLiveSendRecord[];
+  /** Counts of the live-send log — delivered / failed / dry-run / blocked. */
+  phoneLiveSummary: PhoneLiveSummary;
   /**
    * The approval-grant ledger (Phase 18) — `.pulseos/approval-grants.jsonl`, in
    * append order (the hash chain depends on order). Each `ApprovalGrant` is a
@@ -278,6 +294,27 @@ function readPhoneSends(): PhoneSendRecord[] {
     const path = phoneSendsPath();
     if (!existsSync(path)) return [];
     return parsePhoneSendLog(readFileSync(path, "utf8")).reverse();
+  } catch {
+    return [];
+  }
+}
+
+/** The local gated live-send log written by `pulse-phone-live` (git-ignored). */
+function phoneLiveSendsPath(): string {
+  return join(process.cwd(), ".pulseos", "phone-live-sends.jsonl");
+}
+
+/**
+ * Read the local gated live outbound-notification log (Phase 26), newest-first.
+ * Read-only and defensive — a missing or unreadable log yields an empty list.
+ * PulseOS never writes this log; `pulse-phone-live` is the only writer and
+ * stays manual.
+ */
+function readPhoneLiveSends(): PhoneLiveSendRecord[] {
+  try {
+    const path = phoneLiveSendsPath();
+    if (!existsSync(path)) return [];
+    return parsePhoneLiveSendLog(readFileSync(path, "utf8")).reverse();
   } catch {
     return [];
   }
@@ -482,6 +519,7 @@ export function loadObserverPayload(): ObserverPayload {
   const resolved = resolveEventLog(readLocalEventLog(), fixtureEvents);
   const feedback = readFeedback();
   const webCalls = readWebCalls();
+  const phoneLiveSends = readPhoneLiveSends();
 
   return {
     hub,
@@ -498,6 +536,8 @@ export function loadObserverPayload(): ObserverPayload {
     webCalls,
     webCallSummary: summarizeWebCalls(webCalls),
     phoneSends: readPhoneSends(),
+    phoneLiveSends,
+    phoneLiveSummary: summarizePhoneLiveSends(phoneLiveSends),
     approvalGrants: readApprovalGrants(),
     controlResults: readControlResults(),
     killSwitchEngaged: readKillSwitch(),

@@ -41,6 +41,8 @@ export default async function ObserverPage() {
     webCalls,
     webCallSummary,
     phoneSends,
+    phoneLiveSends,
+    phoneLiveSummary,
     approvalGrants,
     controlResults,
     killSwitchEngaged,
@@ -71,6 +73,8 @@ export default async function ObserverPage() {
         webCalls={webCalls}
         webCallSummary={webCallSummary}
         phoneSends={phoneSends}
+        phoneLiveSends={phoneLiveSends}
+        phoneLiveSummary={phoneLiveSummary}
         approvalGrants={approvalGrants}
         controlResults={controlResults}
         killSwitchEngaged={killSwitchEngaged}
