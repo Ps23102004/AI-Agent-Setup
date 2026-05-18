@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ai-agent-setup/governance/schemas/approval-request.schema.json",
+  "title": "ApprovalRequest",
+  "description": "One request for approval of an action-capable operation. Phase 2B specification — the approval service is built in a later, human-approved phase.",
+  "type": "object",
+  "required": ["id", "ts", "requester", "actionClass", "action", "target", "riskLevel", "status"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string" },
+    "ts": { "type": "string", "format": "date-time" },
+    "requester": { "type": "string", "description": "Agent/identity requesting the action." },
+    "actionClass": {
+      "type": "string",
+      "enum": ["repo-write", "shell", "external-io", "destructive", "autonomous"]
+    },
+    "action": { "type": "string", "description": "Concrete description of what will be done." },
+    "target": { "type": "string", "description": "What the action affects." },
+    "scopeTokenId": { "type": ["string", "null"] },
+    "riskLevel": { "type": "string", "enum": ["low", "medium", "high", "critical"] },
+    "blastRadius": { "type": ["string", "null"], "description": "Summary of impact (e.g. from GitNexus)." },
+    "dryRun": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "properties": {
+        "performed": { "type": "boolean" },
+        "summary": { "type": "string" }
+      }
+    },
+    "rollbackPath": { "type": "string", "enum": ["git-revert", "inverse-op", "restore-from-backup", "none"] },
+    "reason": { "type": "string" },
+    "status": { "type": "string", "enum": ["pending", "approved", "rejected", "expired"] },
+    "approver": { "type": ["string", "null"] },
+    "decidedAt": { "type": ["string", "null"], "format": "date-time" }
+  }
+}

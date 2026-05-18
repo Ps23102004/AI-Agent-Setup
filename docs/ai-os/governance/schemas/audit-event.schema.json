@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ai-agent-setup/governance/schemas/audit-event.schema.json",
+  "title": "AuditEvent",
+  "description": "One append-only audit-log entry for an action-capable operation in the AI OS. Phase 2B specification — the audit runtime is built in a later, human-approved phase.",
+  "type": "object",
+  "required": ["id", "ts", "actor", "actorTier", "operation", "result"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string", "description": "Unique event id." },
+    "ts": { "type": "string", "format": "date-time", "description": "ISO-8601 timestamp." },
+    "actor": { "type": "string", "description": "Identity that performed the operation." },
+    "actorTier": {
+      "type": "string",
+      "enum": ["tier1-codex", "tier2-claude", "tier3-ruflo", "tier3-octogent", "human", "system"]
+    },
+    "reviewer": { "type": ["string", "null"], "description": "Who reviewed, if applicable." },
+    "approver": { "type": ["string", "null"], "description": "Who approved, if applicable." },
+    "operation": {
+      "type": "object",
+      "required": ["actionClass", "tool", "target"],
+      "additionalProperties": false,
+      "properties": {
+        "actionClass": {
+          "type": "string",
+          "enum": ["read-only", "advisory", "repo-write", "shell", "external-io", "destructive", "autonomous"]
+        },
+        "tool": { "type": "string" },
+        "target": { "type": "string" },
+        "scopeTokenId": { "type": ["string", "null"] },
+        "reason": { "type": "string" }
+      }
+    },
+    "inputHash": { "type": ["string", "null"], "description": "Hash of inputs — never raw secret-bearing content." },
+    "outputHash": { "type": ["string", "null"] },
+    "diffHash": { "type": ["string", "null"] },
+    "result": { "type": "string", "enum": ["success", "failure", "blocked", "dry-run", "rolled-back"] },
+    "killSwitchState": { "type": "string", "enum": ["armed", "engaged", "n/a"] }
+  }
+}

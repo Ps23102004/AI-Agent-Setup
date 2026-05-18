@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ai-agent-setup/governance/schemas/scope-token.schema.json",
+  "title": "ScopeToken",
+  "description": "An explicit, time-bounded grant of a narrow capability to one subject. Phase 2B specification — scope tokens are not issued or enforced at runtime yet.",
+  "type": "object",
+  "required": ["id", "subject", "issuedBy", "issuedAt", "expiresAt", "grants"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string" },
+    "subject": { "type": "string", "description": "Agent or server the token is granted to." },
+    "issuedBy": { "type": "string", "description": "Issuing authority — never the subject itself." },
+    "issuedAt": { "type": "string", "format": "date-time" },
+    "expiresAt": { "type": "string", "format": "date-time", "description": "Short-lived; expiry fails closed." },
+    "grants": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["resource", "operations"],
+        "additionalProperties": false,
+        "properties": {
+          "resource": {
+            "type": "string",
+            "enum": ["filesystem", "shell", "network", "mcp", "obsidian", "openclaw", "ruflo", "octogent"]
+          },
+          "operations": {
+            "type": "array",
+            "items": { "type": "string", "enum": ["read", "list", "query", "write", "execute", "dispatch", "send"] },
+            "minItems": 1
+          },
+          "constraints": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "pathAllowlist": { "type": "array", "items": { "type": "string" } },
+              "commandAllowlist": { "type": "array", "items": { "type": "string" } },
+              "rateLimitPerMin": { "type": "integer", "minimum": 0 },
+              "maxBytes": { "type": "integer", "minimum": 0 }
+            }
+          }
+        }
+      }
+    }
+  }
+}

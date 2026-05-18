@@ -1,0 +1,23 @@
+{
+  "$comment": "GOVERNANCE CONFIG STUB — Phase 2B specification only. NOT a runtime config. enforced=false. Every action class is denied by default. Runtime enforcement is Phase 11, gated behind Phase 6 and human review.",
+  "version": "0.1.0",
+  "phase": "2B-spec-only",
+  "enforced": false,
+  "defaultPolicy": "deny",
+  "actionClasses": {
+    "read-only": { "allowed": true, "approval": "none", "audited": true },
+    "advisory": { "allowed": true, "approval": "none", "audited": true, "note": "output is review-pending; nothing is applied" },
+    "repo-write": { "allowed": false, "approval": "codex-review", "audited": true },
+    "shell": { "allowed": false, "approval": "codex-review+human-for-non-allowlisted", "audited": true },
+    "external-io": { "allowed": false, "approval": "human-per-action", "audited": true },
+    "destructive": { "allowed": false, "approval": "explicit-human-per-action", "audited": true, "rollbackRequired": true },
+    "autonomous": { "allowed": false, "approval": "human-loop-definition", "audited": true }
+  },
+  "killSwitch": { "state": "armed", "humanControlled": true },
+  "audit": { "appendOnly": true, "tamperEvident": "phase-13", "schema": "schemas/audit-event.schema.json" },
+  "notes": [
+    "This file documents the intended policy shape. It wires to nothing.",
+    "repo-write/shell/external-io/destructive/autonomous stay allowed=false until Phase 6 builds the safety model and a human approves.",
+    "No secrets, tokens, or credentials appear in this file or its runtime successor."
+  ]
+}
