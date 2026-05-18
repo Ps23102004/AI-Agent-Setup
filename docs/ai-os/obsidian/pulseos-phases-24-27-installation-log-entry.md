@@ -23,8 +23,18 @@ This is the in-repo draft; the same entry is mirrored to the vault log.
     note; the forbidden-key guard rejects `execute`/`retry`/`dispatch`/
     `approval`/`action`/inbound/secret keys). `pulse-memory` now indexes the
     feedback log into Phase 22 memory with a `feedback-log.jsonl#<id>` citation.
-    A read-only `FeedbackPanel` displays it. *(Phase 25–27 entries appended
-    below as each is built.)*
+    A read-only `FeedbackPanel` displays it.
+  - **25 — Bounded web-provider call:** `web-provider.ts` + `pulse-web` CLI.
+    Opens exactly ONE bounded live web path — OpenAI only (Codex's choice),
+    `gpt-4o-mini`, behind an explicit `--live` flag. Default is **mock** (no
+    network, no key, no cost). Bounds: tiny prompt budget (rejected if over),
+    output cap, 256-token cap, timeout, secret redaction, cost metadata. The API
+    key is read from `.env.local` at call time — never printed, logged, or
+    stored. The live call was **exercised**: a real HTTPS request reached
+    `api.openai.com`, authenticated, and returned HTTP 429 (account quota
+    exhausted) — handled gracefully ($0 cost, honest `error` record, no crash).
+    A `WebCalls` panel displays each call marked real/mock + advisory. *(Phase
+    26–27 entries appended below as each is built.)*
 
 - **Real / mock / blocked status:**
   | Capability | Status |
@@ -32,7 +42,10 @@ This is the in-repo draft; the same entry is mirrored to the vault log.
   | Council feedback capture + log (`pulse-council-run feedback`) | **REAL** — operator-invoked, advisory evidence |
   | Feedback search (direct + Phase 22 memory) | **REAL** — keyword + nomic-embed, cited |
   | Feedback → retry / approval / action | **BLOCKED** — by construction; nothing acts on `retryRecommended` |
-  | Live web-provider call (Phase 25) | *(pending — see appended entry)* |
+  | Bounded live web-provider path (`pulse-web --live`) | **REAL** — implemented, tested, exercised; reached api.openai.com |
+  | Successful advisory web response | **BLOCKED** — OpenAI account quota exhausted (HTTP 429); $0 cost |
+  | Web mock path (default) | **MOCK** — deterministic, no network/key/cost |
+  | Gemini / Grok live paths | **GATED** — registered, `liveEnabled:false` (one web rail, no fan-out) |
   | Real outbound phone notification (Phase 26) | *(pending — see appended entry)* |
   | Neural-brain UI (Phase 27) | *(pending — see appended entry)* |
 

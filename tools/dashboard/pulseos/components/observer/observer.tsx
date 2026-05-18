@@ -29,6 +29,7 @@ import { RailAudit } from "@/components/observer/rail-audit";
 import { SessionLedger } from "@/components/observer/session-ledger";
 import { SignalsStrip } from "@/components/observer/signals-strip";
 import { StrandChecklist } from "@/components/observer/strand-checklist";
+import { WebCalls } from "@/components/observer/web-calls";
 import {
   deriveAdvisoryEvents,
   deriveMemoryLinks,
@@ -47,6 +48,7 @@ import type { FeedbackSummary } from "@/lib/pulse/feedback";
 import type { MemorySummary } from "@/lib/pulse/memory";
 import type { ModelInvocation } from "@/lib/pulse/model-adapter";
 import type { OctogentState } from "@/lib/pulse/octogent";
+import type { WebCallSummary, WebProviderCall } from "@/lib/pulse/web-provider";
 import { deriveNotifications } from "@/lib/pulse/notify";
 import type { PhoneSendRecord } from "@/lib/pulse/phone-dispatch";
 import type {
@@ -128,6 +130,8 @@ export function Observer({
   modelInvocations,
   feedback,
   feedbackSummary,
+  webCalls,
+  webCallSummary,
   phoneSends,
   approvalGrants,
   controlResults,
@@ -150,6 +154,8 @@ export function Observer({
   modelInvocations: ModelInvocation[];
   feedback: LocalModelFeedback[];
   feedbackSummary: FeedbackSummary;
+  webCalls: WebProviderCall[];
+  webCallSummary: WebCallSummary;
   phoneSends: PhoneSendRecord[];
   approvalGrants: ApprovalGrant[];
   controlResults: ControlledActionResult[];
@@ -254,6 +260,10 @@ export function Observer({
 
       <div className="mt-4">
         <ModelRuns invocations={modelInvocations} />
+      </div>
+
+      <div className="mt-4">
+        <WebCalls calls={webCalls} summary={webCallSummary} />
       </div>
 
       <div className="mt-4">

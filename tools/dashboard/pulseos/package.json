@@ -20,7 +20,8 @@
     "control": "node scripts/pulse-control.mjs",
     "browser-plan": "node scripts/pulse-browser-plan.mjs",
     "memory": "node scripts/pulse-memory.mjs",
-    "demo": "node scripts/pulse-demo.mjs"
+    "demo": "node scripts/pulse-demo.mjs",
+    "web": "node scripts/pulse-web.mjs"
   },
   "dependencies": {
     "clsx": "^2.1.1",

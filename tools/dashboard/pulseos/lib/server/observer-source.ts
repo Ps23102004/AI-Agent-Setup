@@ -41,6 +41,12 @@ import {
 } from "@/lib/pulse/council";
 import { mergeLiveness } from "@/lib/pulse/derive";
 import { parseFeedbackLog, summarizeFeedback, type FeedbackSummary } from "@/lib/pulse/feedback";
+import {
+  parseWebCallLog,
+  summarizeWebCalls,
+  type WebCallSummary,
+  type WebProviderCall,
+} from "@/lib/pulse/web-provider";
 import { parseInvocationLog, type ModelInvocation } from "@/lib/pulse/model-adapter";
 import { unreachableOctogent, type OctogentState } from "@/lib/pulse/octogent";
 import { parsePhoneSendLog, type PhoneSendRecord } from "@/lib/pulse/phone-dispatch";
@@ -100,6 +106,16 @@ export interface ObserverPayload {
   feedback: LocalModelFeedback[];
   /** Counts of the council feedback log — per rail, per weakness, retry tally. */
   feedbackSummary: FeedbackSummary;
+  /**
+   * The web-provider call log (Phase 25) — `.pulseos/web-calls.jsonl`,
+   * newest-first. Each `WebProviderCall` is an append-only ADVISORY record of
+   * one bounded web call — `live` (a real request) or `mock`. Read-only
+   * display: a web response is an advisory council event, never an approval or
+   * an action; the dashboard makes no web call.
+   */
+  webCalls: WebProviderCall[];
+  /** Counts of the web-call log — live vs mock, completed, total est. cost. */
+  webCallSummary: WebCallSummary;
   /**
    * The outbound phone-send log (Phase 17) — `.pulseos/phone-sends.jsonl`,
    * newest-first. Each `PhoneSendRecord` is an append-only dry-run audit entry
@@ -222,6 +238,26 @@ function readFeedback(): LocalModelFeedback[] {
     const path = feedbackLogPath();
     if (!existsSync(path)) return [];
     return parseFeedbackLog(readFileSync(path, "utf8")).reverse();
+  } catch {
+    return [];
+  }
+}
+
+/** The local web-call log written by `pulse-web` (git-ignored). */
+function webCallsPath(): string {
+  return join(process.cwd(), ".pulseos", "web-calls.jsonl");
+}
+
+/**
+ * Read the local web-provider call log (Phase 25), newest-first. Read-only and
+ * defensive — a missing or unreadable log yields an empty list. PulseOS never
+ * writes this log; `pulse-web` is the only writer and stays manual.
+ */
+function readWebCalls(): WebProviderCall[] {
+  try {
+    const path = webCallsPath();
+    if (!existsSync(path)) return [];
+    return parseWebCallLog(readFileSync(path, "utf8")).reverse();
   } catch {
     return [];
   }
@@ -445,6 +481,7 @@ export function loadObserverPayload(): ObserverPayload {
 
   const resolved = resolveEventLog(readLocalEventLog(), fixtureEvents);
   const feedback = readFeedback();
+  const webCalls = readWebCalls();
 
   return {
     hub,
@@ -458,6 +495,8 @@ export function loadObserverPayload(): ObserverPayload {
     modelInvocations: readModelInvocations(),
     feedback,
     feedbackSummary: summarizeFeedback(feedback),
+    webCalls,
+    webCallSummary: summarizeWebCalls(webCalls),
     phoneSends: readPhoneSends(),
     approvalGrants: readApprovalGrants(),
     controlResults: readControlResults(),
