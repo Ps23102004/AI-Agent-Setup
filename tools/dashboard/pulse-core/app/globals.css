@@ -1,0 +1,50 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  @apply bg-bg text-slate-200 antialiased;
+  overflow: hidden;
+}
+
+/* React Flow dark surface tuning */
+.react-flow {
+  background-color: #070810;
+  background-image:
+    radial-gradient(1100px circle at 18% -8%, rgba(91, 140, 255, 0.08), transparent 55%),
+    radial-gradient(900px circle at 100% 5%, rgba(91, 140, 255, 0.05), transparent 50%);
+}
+
+.react-flow__attribution {
+  background: transparent;
+  color: #3a4055;
+  font-size: 9px;
+}
+
+.react-flow__controls button {
+  background: #11131d;
+  border-color: #262a3a;
+  color: #868ca2;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply rounded-full bg-border;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}

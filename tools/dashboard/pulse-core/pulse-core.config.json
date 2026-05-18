@@ -1,0 +1,48 @@
+{
+  "version": "0.1.0",
+  "name": "PulseCore",
+  "description": "Read-only live orchestration graph for the AI Operating System. Phase 1 MVP — observation only, no control actions.",
+  "generatedBy": "Claude Code — Codex-approved Phase 1 MVP",
+
+  "dashboard": {
+    "port": 4318,
+    "pollIntervalMs": 5000
+  },
+
+  "adapters": {
+    "gitnexus": {
+      "serveUrl": "http://localhost:4747",
+      "pollIntervalMs": 15000
+    },
+    "openclaw": {
+      "wsUrl": "ws://127.0.0.1:18789",
+      "configFile": "~/.openclaw/openclaw.json",
+      "refreshIntervalMs": 12000,
+      "reconnectMinMs": 2000,
+      "reconnectMaxMs": 30000
+    },
+    "ruflo": {
+      "claudeFlowDir": "../../orchestration/ruflo/.claude-flow",
+      "swarmDir": "../../orchestration/ruflo/.swarm",
+      "pollIntervalMs": 8000
+    },
+    "octogent": {
+      "apiUrl": "http://localhost:8787",
+      "pollIntervalMs": 10000,
+      "note": "Octogent source default is :8787 (PulseOS config historically listed :4000 — corrected here per Codex review). Octogent is dormant until pnpm install + build + start."
+    },
+    "ollama": {
+      "baseUrl": "http://localhost:11434",
+      "pollIntervalMs": 15000
+    },
+    "obsidian": {
+      "vaultPath": "/Users/parthsingh/AI-Brain/Obsidian-Vault",
+      "pollIntervalMs": 30000,
+      "note": "Metadata-only scan — note counts and modified timestamps. Note contents are never read or exposed."
+    },
+    "pulseos": {
+      "url": "http://localhost:4317",
+      "pollIntervalMs": 10000
+    }
+  }
+}
