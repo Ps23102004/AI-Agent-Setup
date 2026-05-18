@@ -26,6 +26,7 @@ applied — `codex-review.md`).
 | `14-phase-4-session-ledger.md` | Phase 4 — the session ledger / current-run view |
 | `15-phase-5-memory-links.md` | Phase 5 — Obsidian memory links / logging discipline |
 | `16-phase-6-protocol-hardening.md` | Phase 6 — protocol hardening (safe read-only slice) |
+| `17-phase-7-tool-inventory.md` | Phase 7 — read-only tool-inventory expansion (Octogent signal) |
 | `codex-review*.md` | The real Codex CLI architecture + roadmap reviews |
 | `events/` | `pulse-event.schema.json` + `sample-feed.jsonl` fixtures |
 
