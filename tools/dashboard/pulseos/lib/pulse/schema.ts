@@ -105,6 +105,46 @@ export interface PulseEvent {
   payload: Record<string, unknown>;
 }
 
+/**
+ * Payload keys that would make an event imperative, authority-bearing, or
+ * secret-bearing. An event *describes a fact that already happened* — it must
+ * never instruct, authorize, or carry credentials (`12-emission-protocol.md`).
+ *
+ * This is the canonical list. Both the emitter (`pulse-emit`) and the reader
+ * (`validateEvent`) reject any event whose payload contains one of these keys
+ * — defence in depth: the local event log is a plain file, so the reader must
+ * not trust that the emitter was the only writer. `pulse-emit.mjs` keeps a
+ * mirror copy; a parity test fails the build on drift.
+ */
+export const FORBIDDEN_PAYLOAD_KEYS = [
+  "command",
+  "cmd",
+  "exec",
+  "run",
+  "script",
+  "shell",
+  "eval",
+  "action",
+  "dispatch",
+  "callback",
+  "webhook",
+  "approve",
+  "approved",
+  "authorize",
+  "authorized",
+  "grant",
+  "permission",
+  "secret",
+  "token",
+  "apikey",
+  "api_key",
+  "password",
+  "credential",
+  "next_action",
+  "nextstep",
+  "next_step",
+] as const;
+
 // ── Hub state ───────────────────────────────────────────────────────────────
 
 export interface HubTask {

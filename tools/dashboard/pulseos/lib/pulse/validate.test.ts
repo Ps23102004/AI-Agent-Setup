@@ -73,6 +73,24 @@ describe("validateEvent", () => {
     expect(result.valid).toBe(false);
     if (!result.valid) expect(result.errors.length).toBeGreaterThanOrEqual(2);
   });
+
+  it("rejects an imperative / authority / secret payload key — events never instruct", () => {
+    for (const key of ["command", "exec", "action", "approved", "token", "next_step"]) {
+      const result = validateEvent(validEvent({ payload: { [key]: "x" } }));
+      expect(result.valid).toBe(false);
+      if (!result.valid) expect(result.errors.join()).toMatch(/imperative\/authority\/secret/);
+    }
+  });
+
+  it("rejects a non-scalar payload value", () => {
+    expect(validateEvent(validEvent({ payload: { nested: { a: 1 } } })).valid).toBe(false);
+    expect(validateEvent(validEvent({ payload: { list: [1, 2] } })).valid).toBe(false);
+  });
+
+  it("accepts scalar payload values, including null", () => {
+    const result = validateEvent(validEvent({ payload: { s: "x", n: 1, b: true, z: null } }));
+    expect(result.valid).toBe(true);
+  });
 });
 
 describe("parseEventLog", () => {
@@ -100,6 +118,14 @@ describe("parseEventLog", () => {
     expect(events).toHaveLength(0);
     expect(invalid).toHaveLength(2);
     expect(invalid[1].errors.join()).toMatch(/JSON/);
+  });
+
+  it("rejects a command-bearing event line — surfaced as invalid, never accepted", () => {
+    const log = JSON.stringify(validEvent({ payload: { command: "rm -rf /" } }));
+    const { events, invalid } = parseEventLog(log);
+    expect(events).toHaveLength(0);
+    expect(invalid).toHaveLength(1);
+    expect(invalid[0].errors.join()).toMatch(/imperative/);
   });
 });
 

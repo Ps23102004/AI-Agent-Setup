@@ -7,6 +7,7 @@
  */
 
 import {
+  FORBIDDEN_PAYLOAD_KEYS,
   PULSE_EVENT_TYPES,
   PULSE_RAILS,
   PULSE_SEVERITIES,
@@ -20,6 +21,7 @@ import {
 const EVENT_TYPE_SET: ReadonlySet<string> = new Set(PULSE_EVENT_TYPES);
 const RAIL_SET: ReadonlySet<string> = new Set(PULSE_RAILS);
 const SEVERITY_SET: ReadonlySet<string> = new Set(PULSE_SEVERITIES);
+const FORBIDDEN_KEY_SET: ReadonlySet<string> = new Set(FORBIDDEN_PAYLOAD_KEYS);
 
 export type ValidationResult =
   | { valid: true; event: PulseEvent }
@@ -82,6 +84,23 @@ export function validateEvent(raw: unknown): ValidationResult {
   }
   if (!isPlainObject(raw.payload)) {
     errors.push("payload: missing or not an object");
+  } else {
+    // Reader-side guard (defence in depth): an event describes a fact — it
+    // never instructs. Reject imperative/authority/secret payload keys and
+    // non-scalar values even if a hand-edited local log slipped them past
+    // `pulse-emit`. A rejected event is surfaced as invalid, never rendered.
+    for (const [key, value] of Object.entries(raw.payload)) {
+      if (FORBIDDEN_KEY_SET.has(key.toLowerCase())) {
+        errors.push(
+          `payload.${key}: imperative/authority/secret key forbidden — events describe, never instruct`,
+        );
+      }
+      if (value !== null && typeof value === "object") {
+        errors.push(
+          `payload.${key}: nested objects/arrays not allowed — payload values must be scalar`,
+        );
+      }
+    }
   }
 
   if (errors.length > 0) return { valid: false, errors };
