@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ai-agent-setup/mcp/schemas/server-manifest.schema.json",
+  "title": "McpServerManifest",
+  "description": "Schema every mcp/servers/<name>/manifest.stub.json conforms to. Phase 2C — the manifest is a planning record, not a loadable MCP config.",
+  "type": "object",
+  "required": ["name", "status", "runnable", "capabilityClass", "description", "tools", "plannedTools", "safety"],
+  "additionalProperties": true,
+  "properties": {
+    "$comment": { "type": "string" },
+    "name": { "type": "string" },
+    "status": { "type": "string", "enum": ["planned", "in-progress", "active"] },
+    "runnable": { "type": "boolean" },
+    "implementation": { "type": "string", "enum": ["deferred", "in-progress", "complete"] },
+    "capabilityClass": { "type": "string", "enum": ["skeleton", "read-only", "action"] },
+    "firstRealPhase": { "type": "string" },
+    "description": { "type": "string" },
+    "tools": {
+      "type": "array",
+      "description": "Implemented tools. Empty until the server is built.",
+      "items": { "type": "object" }
+    },
+    "plannedTools": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "kind", "description"],
+        "additionalProperties": false,
+        "properties": {
+          "name": { "type": "string" },
+          "kind": { "type": "string", "enum": ["read-only", "advisory", "action"] },
+          "description": { "type": "string" }
+        }
+      }
+    },
+    "safety": {
+      "type": "object",
+      "required": ["mutation"],
+      "additionalProperties": true,
+      "properties": {
+        "mutation": { "type": "boolean", "description": "Must be false for skeleton/read-only servers." },
+        "network": { "type": "string" },
+        "secretsAccess": { "type": "boolean" },
+        "notes": { "type": "string" }
+      }
+    }
+  }
+}

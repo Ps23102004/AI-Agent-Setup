@@ -1,0 +1,20 @@
+{
+  "$comment": "PLANNING STUB ONLY — not a loadable MCP manifest. Phase 2C skeleton.",
+  "name": "pulseos-status",
+  "status": "planned",
+  "runnable": false,
+  "implementation": "deferred",
+  "capabilityClass": "skeleton",
+  "firstRealPhase": "2D",
+  "description": "Read-only MCP bridge to the PulseOS monitoring dashboard — AI-OS health snapshot (agent states, host metrics).",
+  "tools": [],
+  "plannedTools": [
+    { "name": "pulseos-status.status", "kind": "read-only", "description": "PulseOS reachability + per-agent health snapshot + host metrics." }
+  ],
+  "safety": {
+    "mutation": false,
+    "network": "localhost-only",
+    "secretsAccess": false,
+    "notes": "Read-only status only. Gated behind roadmap Phase 2D."
+  }
+}

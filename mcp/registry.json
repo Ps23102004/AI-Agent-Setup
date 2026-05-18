@@ -1,0 +1,20 @@
+{
+  "$comment": "MCP server registry — Phase 2C skeleton infrastructure. Catalogs the planned AI-OS MCP servers. NO server is runnable; every server's manifest.stub.json has runnable:false. Read-only servers are built in Phase 2D; action capability is gated behind Phase 6.",
+  "version": "0.1.0",
+  "phase": "2C-skeleton",
+  "capabilityClasses": {
+    "skeleton": "Docs + manifest stub only. No code. (Phase 2A / 2C)",
+    "read-only": "Status / query / context tools. No mutation. (Phase 2D)",
+    "action": "Scoped, approved, audited mutation. Gated behind Phase 6. (Phase 7+)"
+  },
+  "servers": [
+    { "name": "gitnexus-status",  "capabilityClass": "skeleton", "runnable": false, "firstRealPhase": "2D",    "manifest": "servers/gitnexus-status/manifest.stub.json" },
+    { "name": "obsidian-memory",  "capabilityClass": "skeleton", "runnable": false, "firstRealPhase": "2D/3",  "manifest": "servers/obsidian-memory/manifest.stub.json" },
+    { "name": "pulsecore-status", "capabilityClass": "skeleton", "runnable": false, "firstRealPhase": "2D",    "manifest": "servers/pulsecore-status/manifest.stub.json" },
+    { "name": "pulseos-status",   "capabilityClass": "skeleton", "runnable": false, "firstRealPhase": "2D",    "manifest": "servers/pulseos-status/manifest.stub.json" },
+    { "name": "local-llm-router", "capabilityClass": "skeleton", "runnable": false, "firstRealPhase": "2D/4",  "manifest": "servers/local-llm-router/manifest.stub.json" },
+    { "name": "openclaw-status",  "capabilityClass": "skeleton", "runnable": false, "firstRealPhase": "2D/10", "manifest": "servers/openclaw-status/manifest.stub.json" },
+    { "name": "ruflo-status",     "capabilityClass": "skeleton", "runnable": false, "firstRealPhase": "2D/8",  "manifest": "servers/ruflo-status/manifest.stub.json" },
+    { "name": "octogent-status",  "capabilityClass": "skeleton", "runnable": false, "firstRealPhase": "2D/9",  "manifest": "servers/octogent-status/manifest.stub.json" }
+  ]
+}
