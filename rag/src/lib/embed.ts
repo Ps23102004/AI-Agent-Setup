@@ -1,13 +1,28 @@
 /**
+ * True only for loopback URLs. Embeddings must stay on the local host — note
+ * chunks and queries are never sent off-machine.
+ */
+export function isLocalUrl(url: string): boolean {
+  try {
+    const host = new URL(url).hostname.replace(/^\[|\]$/g, "");
+    return host === "localhost" || host === "127.0.0.1" || host === "::1";
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Dense embeddings via Ollama (RAG v2 — the optional vector path of the
  * Hybrid retriever). Used only when embeddings are enabled in rag.config.json.
  * The Ollama `/api/embeddings` call computes a vector; it mutates nothing.
+ * Fails closed if the URL is not loopback — vault text never leaves the host.
  */
 export async function embedText(
   text: string,
   model: string,
   ollamaUrl: string,
 ): Promise<number[] | null> {
+  if (!isLocalUrl(ollamaUrl)) return null;
   try {
     const res = await fetch(`${ollamaUrl}/api/embeddings`, {
       method: "POST",

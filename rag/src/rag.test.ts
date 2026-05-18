@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { bm25Score } from "./lib/bm25.js";
-import type { RagConfig } from "./lib/config.js";
-import { cosine } from "./lib/embed.js";
+import { cachePath, packageRoot, type RagConfig } from "./lib/config.js";
+import { cosine, isLocalUrl } from "./lib/embed.js";
 import { NoteGraph } from "./lib/graph.js";
 import { search } from "./lib/retriever.js";
 import { tokenize } from "./lib/tokenize.js";
@@ -91,4 +91,22 @@ test("GraphRAG expands results via [[wikilink]] neighbours", () => {
 test("cosine similarity basics", () => {
   assert.equal(cosine([1, 0], [1, 0]), 1);
   assert.equal(cosine([1, 0], [0, 1]), 0);
+});
+
+test("isLocalUrl accepts only loopback hosts (codex hardening)", () => {
+  assert.equal(isLocalUrl("http://localhost:11434"), true);
+  assert.equal(isLocalUrl("http://127.0.0.1:11434"), true);
+  assert.equal(isLocalUrl("http://[::1]:11434"), true);
+  assert.equal(isLocalUrl("http://evil.example.com/api"), false);
+  assert.equal(isLocalUrl("http://10.0.0.5:11434"), false);
+  assert.equal(isLocalUrl("not a url"), false);
+});
+
+test("cachePath is constrained inside the package (codex hardening)", () => {
+  const root = packageRoot();
+  const safe = cachePath({ ...CFG, cacheDir: ".cache" });
+  assert.ok(safe.startsWith(root), "normal cacheDir stays under the package root");
+  // a traversal cacheDir must NOT escape the package root
+  const malicious = cachePath({ ...CFG, cacheDir: "../../../../AI-Brain/Obsidian-Vault" });
+  assert.ok(malicious.startsWith(root), "traversal cacheDir is rejected and stays under the package root");
 });

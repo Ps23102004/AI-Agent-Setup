@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { dirname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export interface RagConfig {
@@ -42,7 +42,17 @@ export function loadConfig(): RagConfig {
   };
 }
 
-/** Absolute path of the cached index file (inside the package, never the vault). */
+/**
+ * Absolute path of the cached index file. The cache is constrained strictly
+ * inside the `rag/` package — a `cacheDir` that would escape the package root
+ * (e.g. via `../`) is rejected and falls back to `.cache/`, so the engine can
+ * never be redirected to write into the vault or elsewhere.
+ */
 export function cachePath(cfg: RagConfig): string {
-  return join(packageRoot(), cfg.cacheDir, "index.json");
+  const root = packageRoot();
+  const resolved = resolve(root, cfg.cacheDir, "index.json");
+  if (resolved === root || !resolved.startsWith(root + sep)) {
+    return join(root, ".cache", "index.json");
+  }
+  return resolved;
 }
