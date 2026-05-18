@@ -88,8 +88,8 @@
   "providers": {
     "claude":   { "label": "Claude",    "role": "Operator · Coder · Executor", "model": "claude-opus-4-7", "cli": "claude",   "apiKeyEnv": "ANTHROPIC_API_KEY", "status": "cli-check" },
     "codex":    { "label": "Codex",     "role": "Planner · Reviewer",          "model": "gpt-5.4-codex",   "cli": "codex",    "apiKeyEnv": "OPENAI_API_KEY", "authFile": "~/.codex/auth.json", "status": "cli-check" },
-    "gemini":   { "label": "Gemini",    "role": "Researcher",                  "model": "gemini-2.5-pro",  "apiKeyEnv": "GEMINI_API_KEY", "status": "placeholder" },
-    "grok":     { "label": "Grok",      "role": "Critic · Social Research",    "model": "grok-4",          "apiKeyEnv": "XAI_API_KEY", "status": "placeholder" },
+    "gemini":   { "label": "Gemini",    "role": "Researcher",                  "model": "gemini-2.5-pro",  "apiKeyEnv": "GEMINI_API_KEY", "status": "env-check" },
+    "grok":     { "label": "Grok",      "role": "Critic · Social Research",    "model": "grok-4",          "apiKeyEnv": "XAI_API_KEY", "status": "env-check" },
     "localLlm": { "label": "Local LLM", "role": "Private · Offline",           "model": "qwen3-coder:30b", "cli": "ollama", "provider": "ollama", "apiKeyEnv": null, "status": "live-probe" }
   },
 

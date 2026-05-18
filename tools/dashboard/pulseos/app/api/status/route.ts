@@ -58,6 +58,8 @@ interface DeriveInput {
   cliPath: string | null;
   httpOk: boolean;
   fsPrimaryOk: boolean;
+  /** Whether this provider's API-key env var is set (presence only). */
+  apiKeyPresent: boolean;
 }
 
 /** Roll the individual checks up into one state + summary line per agent. */
@@ -74,7 +76,15 @@ function deriveState(def: AgentDef, x: DeriveInput): { state: AgentState; detail
 
     case "gemini":
     case "grok":
-      return { state: "stub", detail: "Provider placeholder — no CLI and no live API call wired." };
+      return x.apiKeyPresent
+        ? {
+            state: "online",
+            detail: `Configured — ${def.apiKeyEnv} is set in the environment. Env-driven; no live model API call is wired yet.`,
+          }
+        : {
+            state: "stub",
+            detail: `Web provider — ${def.apiKeyEnv ?? "API key"} not set. Add it to .env.local or ~/.zshrc (see .env.example) to mark configured.`,
+          };
 
     case "local-llm":
       if (x.httpOk) return { state: "online", detail: "Ollama API responding — local models ready." };
@@ -109,6 +119,23 @@ async function buildAgent(def: AgentDef, config: PulseConfig): Promise<AgentStat
       ok: r.found,
       detail: r.found ? (r.path ?? "found on PATH") : "not found on PATH",
       hint: r.found ? undefined : CLI_HINTS[def.cli],
+    });
+  }
+
+  // --- API-key presence (server-side; the value is NEVER read or exposed) ---
+  let apiKeyPresent = false;
+  if (def.apiKeyEnv) {
+    const raw = process.env[def.apiKeyEnv];
+    apiKeyPresent = typeof raw === "string" && raw.trim().length > 0;
+    checks.push({
+      label: "API key",
+      ok: apiKeyPresent,
+      detail: apiKeyPresent
+        ? `configured · ${def.apiKeyEnv} is set`
+        : `not set · define ${def.apiKeyEnv}`,
+      hint: apiKeyPresent
+        ? undefined
+        : `Set ${def.apiKeyEnv} in .env.local or ~/.zshrc — see .env.example and docs/ai-os/pulseos/29-provider-credentials.md`,
     });
   }
 
@@ -174,7 +201,13 @@ async function buildAgent(def: AgentDef, config: PulseConfig): Promise<AgentStat
     });
   }
 
-  const { state, detail } = deriveState(def, { cliFound, cliPath, httpOk, fsPrimaryOk });
+  const { state, detail } = deriveState(def, {
+    cliFound,
+    cliPath,
+    httpOk,
+    fsPrimaryOk,
+    apiKeyPresent,
+  });
   return {
     id: def.id,
     label: def.label,
