@@ -52,7 +52,16 @@
       "label": "Local LLM (Ollama)",
       "baseUrl": "http://localhost:11434",
       "healthCheck": "http://localhost:11434/api/tags",
-      "models": ["deepseek-r1:14b", "qwen2.5-coder:14b", "qwen3-coder:30b", "nomic-embed-text"]
+      "models": [
+        "gpt-oss:20b",
+        "gemma4:31b",
+        "gemma4:26b",
+        "qwen3-coder:30b",
+        "qwen2.5-coder:14b",
+        "deepseek-r1:14b",
+        "nomic-embed-text"
+      ],
+      "note": "Seven local models installed and verified 2026-05-18 (ollama list). Per-model roles + council rails: providers.localLlm.models."
     },
     "ruflo": {
       "label": "RuFlo",
@@ -86,12 +95,31 @@
   },
 
   "providers": {
-    "claude":   { "label": "Claude",    "role": "Operator · Coder · Executor", "model": "claude-opus-4-7", "cli": "claude",   "apiKeyEnv": "ANTHROPIC_API_KEY", "status": "cli-check" },
-    "codex":    { "label": "Codex",     "role": "Planner · Reviewer",          "model": "gpt-5.4-codex",   "cli": "codex",    "apiKeyEnv": "OPENAI_API_KEY", "authFile": "~/.codex/auth.json", "status": "cli-check" },
-    "gemini":   { "label": "Gemini",    "role": "Researcher",                  "model": "gemini-2.5-pro",  "apiKeyEnv": "GEMINI_API_KEY", "status": "env-check" },
-    "grok":     { "label": "Grok",      "role": "Critic · Social Research",    "model": "grok-4",          "apiKeyEnv": "XAI_API_KEY", "status": "env-check" },
-    "localLlm": { "label": "Local LLM", "role": "Private · Offline",           "model": "qwen3-coder:30b", "cli": "ollama", "provider": "ollama", "apiKeyEnv": null, "status": "live-probe" }
+    "claude":   { "label": "Claude",  "role": "Operator · Coder · Executor",  "model": "claude-opus-4-7", "cli": "claude", "apiKeyEnv": "ANTHROPIC_API_KEY", "councilRail": "claude", "status": "cli-check" },
+    "codex":    { "label": "Codex",   "role": "Planner · Reviewer",           "model": "gpt-5.4-codex",   "cli": "codex",  "apiKeyEnv": "OPENAI_API_KEY", "authFile": "~/.codex/auth.json", "councilRail": "codex", "status": "cli-check" },
+    "openai":   { "label": "OpenAI",  "role": "Web strategy · synthesis (Tier 3)", "model": "gpt-5.4", "apiKeyEnv": "OPENAI_API_KEY", "councilRail": "chatgpt", "status": "env-check", "note": "Env-configured. Shares OPENAI_API_KEY with the Codex CLI. PulseOS makes no live call — a real OpenAI request is gated behind Codex review + Parth approval." },
+    "gemini":   { "label": "Gemini",  "role": "Deep research · large context (Tier 3)", "model": "gemini-2.5-pro", "apiKeyEnv": "GEMINI_API_KEY", "councilRail": "gemini", "status": "env-check", "note": "Env-configured. No live call wired." },
+    "grok":     { "label": "Grok",    "role": "Critic · trend / alternative reasoning (Tier 3)", "model": "grok-4", "apiKeyEnv": "XAI_API_KEY", "councilRail": "grok", "status": "env-check", "note": "Env-configured. No live call wired." },
+    "localLlm": {
+      "label": "Local LLM (Ollama)",
+      "role": "Private · Offline (Tier 4)",
+      "cli": "ollama",
+      "provider": "ollama",
+      "apiKeyEnv": null,
+      "status": "live-probe",
+      "defaultModel": "qwen3-coder:30b",
+      "models": [
+        { "model": "qwen3-coder:30b",   "councilRail": "qwen",     "role": "Main local coding draft rail" },
+        { "model": "qwen2.5-coder:14b", "councilRail": "qwen",     "role": "Faster code helper" },
+        { "model": "deepseek-r1:14b",   "councilRail": "deepseek", "role": "Reasoning / debug critic" },
+        { "model": "gemma4:31b",        "councilRail": "gemma",    "role": "Stronger local synthesis / reasoning" },
+        { "model": "gemma4:26b",        "councilRail": "gemma",    "role": "Summarizer / lightweight fallback" },
+        { "model": "gpt-oss:20b",       "councilRail": "gptoss",   "role": "Local OpenAI-style reasoning / agent helper" },
+        { "model": "nomic-embed-text",  "councilRail": "nomic",    "role": "Local embedding / memory-search rail" }
+      ]
+    }
   },
+  "providersNote": "Provider registry — descriptive metadata, not consumed as dispatch. Web providers (openai/gemini/grok) are env-configured (keys set in .env.local, never committed); PulseOS makes no live model call. Local models are probed live via Ollama. Council rails + routing matrix: lib/pulse/council.ts and docs/ai-os/pulseos/30-provider-rails.md.",
 
   "orchestration": {
     "gitnexus": {

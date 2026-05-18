@@ -103,7 +103,7 @@ npm run start      # serve the production build on :4317
 | **Obsidian**             | **Live** — vault directory check + recent-notes scan (metadata only)        |
 | **System Health**        | **Live** — real `os` metrics (CPU, load, memory, uptime)                    |
 | **Claude / Codex**       | CLI checked live; the **provider API itself is a placeholder**              |
-| **Gemini / Grok**        | **Stub** — provider placeholders, no CLI and no API wired                   |
+| **OpenAI / Gemini / Grok** | **Env-check** — card shows **Configured** when the provider API-key env var is set in the environment; no live model API call is wired |
 | **Workflow Pipeline**    | **Static reference** — pipeline definition only; live run tracking not yet wired |
 
 Agent card states: **online** (green) · **degraded** (amber) · **offline** (red)
@@ -120,7 +120,8 @@ Agent card states: **online** (green) · **degraded** (amber) · **offline** (re
   is read from at runtime), refresh interval, reconnect backoff bounds.
 - **`obsidian.vaultPath`** — vault scanned for recent notes (metadata only).
 - **`dashboard`** — port, poll interval, real-time transport.
-- **`providers`** — Claude / Codex / Gemini / Grok metadata + `apiKeyEnv` names.
+- **`providers`** — Claude / Codex / OpenAI / Gemini / Grok + the local Ollama
+  model registry: roles, `apiKeyEnv` names, and `councilRail` mapping.
   **No secrets are stored in this file.**
 
 ---

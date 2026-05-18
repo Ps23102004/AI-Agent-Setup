@@ -1,5 +1,10 @@
 # Local-LLM Environment Audit — 2026-05-18
 
+> **Superseded** by `2026-05-18-provider-registration.md` (same day, later in
+> the session). Gemma is now installed (`gemma4:26b`, `gemma4:31b`) and
+> `gpt-oss:20b` was added — the "Gemma not installed" finding below is the
+> historical Phase 13–14 state, kept for the record. Use the registration doc.
+
 Audited during the PulseOS Phase 13–14 build. This records what local-model
 capacity exists for the AI Council's Tier 4, so the feedback loop knows which
 rails are real.

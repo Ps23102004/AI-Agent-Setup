@@ -1,8 +1,10 @@
 # Local-LLM Feedback Loop
 
 This directory holds the **feedback loop** for the AI Council's local models
-(Tier 4 — Qwen, DeepSeek, Gemma). It records what a weak or local model got
-wrong on a council run so the next attempt can be primed with better context.
+(Tier 4 — Qwen, DeepSeek, Gemma, GPT-OSS). It records what a weak or local model
+got wrong on a council run so the next attempt can be primed with better
+context. (`nomic` is a local rail too, but it produces embeddings — not
+reviewable deliberation output — so the feedback loop does not track it.)
 
 It is part of PulseOS Phase 14 (`docs/ai-os/pulseos/28-phase-14-ai-council-runtime.md`).
 The code model is `LocalModelFeedback` in
@@ -24,15 +26,15 @@ This is the condition Codex set in `codex-review-ai-council-runtime.md` §5.
 
 ## When to record feedback
 
-Record a `LocalModelFeedback` entry when a local model (Qwen / DeepSeek / Gemma)
-produced output that Claude or Codex review found weak — i.e. the turn's
-`verdict` was `rejected` or `improved`, not `accepted`.
+Record a `LocalModelFeedback` entry when a local model (Qwen / DeepSeek / Gemma
+/ GPT-OSS) produced output that Claude or Codex review found weak — i.e. the
+turn's `verdict` was `rejected` or `improved`, not `accepted`.
 
 ## What to record
 
 | Field | Meaning |
 |-------|---------|
-| `rail` | The local model — `qwen`, `deepseek`, or `gemma`. |
+| `rail` | The local model — `qwen`, `deepseek`, `gemma`, or `gptoss`. |
 | `taskKind` | The council task kind (`coding`, `debugging`, …). |
 | `promptSummary` | A short summary of the prompt the model was given. |
 | `responseSummary` | A short summary of what the model produced. |
@@ -62,4 +64,7 @@ The four questions a record should answer (Codex §5):
 ## Files
 
 - `feedback-template.md` — the per-entry template.
-- `2026-05-18-environment-audit.md` — the local-model availability audit.
+- `2026-05-18-provider-registration.md` — the registered local + web provider
+  rails, what each model is good for, and how to review its output. **Current.**
+- `2026-05-18-environment-audit.md` — the original Phase 13–14 availability
+  audit. **Superseded** by the provider-registration doc above.

@@ -36,6 +36,10 @@ applied — `codex-review.md`).
 | `24-phase-12-safe-execution-prototype.md` | Phase 12 — safe action execution prototype (gateway executor, 3 no-op demo actions) |
 | `25-phase-1-12-checkpoint.md` | Phase 1–12 stable checkpoint — architecture, capabilities, risks, rollback |
 | `26-final-safe-checkpoint.md` | Final safe checkpoint & readiness review — complete vs mock vs blocked, next real phase |
+| `27-phase-13-notification-transport.md` | Phase 13 — dry-run notification transport + readiness panel |
+| `28-phase-14-ai-council-runtime.md` | Phase 14 — AI Council runtime prototype (record-and-display) |
+| `29-provider-credentials.md` | How the Tier-3 web provider API keys are supplied (env-only, no secrets) |
+| `30-provider-rails.md` | The registered local + web provider rails + the routing matrix |
 | `codex-review*.md` | The real Codex CLI architecture + roadmap reviews |
 | `events/` | `pulse-event.schema.json` + `sample-feed.jsonl` fixtures |
 

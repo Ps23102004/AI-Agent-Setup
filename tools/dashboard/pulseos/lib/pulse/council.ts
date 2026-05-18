@@ -36,7 +36,7 @@
 // ── Council rails ───────────────────────────────────────────────────────────
 
 /**
- * The 11 council rails — the participants a council run may consult. This is a
+ * The 13 council rails — the participants a council run may consult. This is a
  * SEPARATE vocabulary from the 9 `PULSE_RAILS` in `schema.ts`: a council rail
  * is a model/tool in the deliberation, not a PulseOS workflow lane.
  */
@@ -49,14 +49,20 @@ export const COUNCIL_RAILS = [
   "qwen",
   "deepseek",
   "gemma",
+  "gptoss",
+  "nomic",
   "gitnexus",
   "obsidian",
   "phone",
 ] as const;
 export type CouncilRail = (typeof COUNCIL_RAILS)[number];
 
-/** The local-model rails — the ones the feedback loop tracks. */
-export const LOCAL_RAILS = ["qwen", "deepseek", "gemma"] as const;
+/**
+ * The local-model rails the feedback loop tracks — the local models that
+ * produce reviewable deliberation output. `nomic` is a local rail too, but it
+ * produces embeddings (not reviewable text), so the feedback loop excludes it.
+ */
+export const LOCAL_RAILS = ["qwen", "deepseek", "gemma", "gptoss"] as const;
 export type LocalRail = (typeof LOCAL_RAILS)[number];
 
 /** A rail's tier in the council. */
@@ -66,9 +72,15 @@ export type CouncilTier = "tier-1" | "tier-2" | "tier-3-web" | "tier-4-local" | 
  * A rail's availability — an honest, audited fact (2026-05-18):
  *  - `available`        — usable now (CLI or tool present).
  *  - `local-available`  — an installed local Ollama model.
+ *  - `env-configured`   — the provider's API key is set in the environment;
+ *                         configured, but PulseOS wires/authorizes no live call.
  *  - `planned`          — not usable yet (no API key, or not installed).
  */
-export type RailAvailability = "available" | "local-available" | "planned";
+export type RailAvailability =
+  | "available"
+  | "local-available"
+  | "env-configured"
+  | "planned";
 
 /** One rail's council metadata — descriptive only, dispatches nothing. */
 export interface CouncilRailInfo {
@@ -81,10 +93,13 @@ export interface CouncilRailInfo {
 
 /**
  * The council rail registry — descriptive metadata. Availability reflects the
- * audited local environment: Codex/Claude/GitNexus/Obsidian are usable; the
- * Qwen and DeepSeek Ollama models are installed; ChatGPT/Gemini/Grok have no
- * API keys and Gemma is not installed — all `planned`. PulseOS never calls any
- * of these; the registry exists so the Observer can state the posture plainly.
+ * audited 2026-05-18 environment: Codex/Claude/GitNexus/Obsidian are usable;
+ * seven local Ollama models are installed (Qwen ×2, DeepSeek, Gemma ×2,
+ * GPT-OSS, Nomic-embed), so the qwen/deepseek/gemma/gptoss/nomic rails are
+ * `local-available`; the ChatGPT/Gemini/Grok API keys are now set, so those
+ * rails are `env-configured`. PulseOS still never calls any of these — the
+ * registry exists so the Observer can state the posture plainly, and a live
+ * web/API call stays Codex- and Parth-gated.
  */
 export const COUNCIL_RAIL_INFO: Record<CouncilRail, CouncilRailInfo> = {
   codex: {
@@ -104,30 +119,30 @@ export const COUNCIL_RAIL_INFO: Record<CouncilRail, CouncilRailInfo> = {
   chatgpt: {
     rail: "chatgpt",
     tier: "tier-3-web",
-    role: "Workflow strategy · synthesis",
-    availability: "planned",
-    note: "No OPENAI_API_KEY in env — web/API access is planned only.",
+    role: "Web strategy · synthesis",
+    availability: "env-configured",
+    note: "OPENAI_API_KEY is set — env-configured. PulseOS makes no live call; a real OpenAI request stays Codex- and Parth-gated.",
   },
   gemini: {
     rail: "gemini",
     tier: "tier-3-web",
     role: "Deep research · long context",
-    availability: "planned",
-    note: "No GEMINI_API_KEY in env — web/API access is planned only.",
+    availability: "env-configured",
+    note: "GEMINI_API_KEY is set — env-configured. PulseOS makes no live call; a real Gemini request stays Codex- and Parth-gated.",
   },
   grok: {
     rail: "grok",
     tier: "tier-3-web",
-    role: "Critic · alternative reasoning",
-    availability: "planned",
-    note: "No XAI_API_KEY in env — web/API access is planned only.",
+    role: "Critic · trend / alternative reasoning",
+    availability: "env-configured",
+    note: "XAI_API_KEY is set — env-configured. PulseOS makes no live call; a real Grok request stays Codex- and Parth-gated.",
   },
   qwen: {
     rail: "qwen",
     tier: "tier-4-local",
     role: "Coding drafts · refactors",
     availability: "local-available",
-    note: "Ollama models qwen2.5-coder:14b and qwen3-coder:30b are installed.",
+    note: "Ollama models qwen3-coder:30b (main coding draft) and qwen2.5-coder:14b (faster code helper) are installed.",
   },
   deepseek: {
     rail: "deepseek",
@@ -139,9 +154,23 @@ export const COUNCIL_RAIL_INFO: Record<CouncilRail, CouncilRailInfo> = {
   gemma: {
     rail: "gemma",
     tier: "tier-4-local",
-    role: "Summarizer · lightweight fallback",
-    availability: "planned",
-    note: "Gemma is not installed in Ollama — planned only.",
+    role: "Summarizer · local synthesis · lightweight fallback",
+    availability: "local-available",
+    note: "Ollama models gemma4:26b (summarizer / fallback) and gemma4:31b (stronger local synthesis) are installed.",
+  },
+  gptoss: {
+    rail: "gptoss",
+    tier: "tier-4-local",
+    role: "Local reasoning · agent helper",
+    availability: "local-available",
+    note: "Ollama model gpt-oss:20b is installed — local OpenAI-style reasoning / agent-helper rail.",
+  },
+  nomic: {
+    rail: "nomic",
+    tier: "tier-4-local",
+    role: "Embeddings · memory / semantic search",
+    availability: "local-available",
+    note: "Ollama model nomic-embed-text is installed — the local embedding rail for PulseOS / Obsidian memory search; produces embeddings, not deliberation output.",
   },
   gitnexus: {
     rail: "gitnexus",
@@ -186,13 +215,16 @@ export type CouncilEventType = (typeof COUNCIL_EVENT_TYPES)[number];
 
 // ── Task kinds + routing matrix ─────────────────────────────────────────────
 
-/** The 6 council task kinds — each routes through a fixed review order. */
+/** The 9 council task kinds — each routes through a fixed review order. */
 export const COUNCIL_TASK_KINDS = [
   "coding",
+  "quick-coding",
   "debugging",
   "research",
   "planning",
+  "synthesis",
   "summarization",
+  "memory",
   "repo",
 ] as const;
 export type CouncilTaskKind = (typeof COUNCIL_TASK_KINDS)[number];
@@ -225,6 +257,10 @@ export interface RoutingStep {
  * weaker / narrower / local models appear early; the stronger review agents
  * (Claude, then Codex) appear last. Claude + Codex review is the trust
  * boundary for anything that could influence implementation.
+ *
+ * The `memory` route is the one exception by design — it is a retrieval lane
+ * (embed → search durable memory). It gathers context and influences nothing
+ * executable, so it carries no Claude/Codex review step.
  */
 export const ROUTING_MATRIX: Record<CouncilTaskKind, RoutingStep[]> = {
   coding: [
@@ -232,8 +268,16 @@ export const ROUTING_MATRIX: Record<CouncilTaskKind, RoutingStep[]> = {
     { rails: ["claude"], role: "Execute the verified change", stage: "execute" },
     { rails: ["codex"], role: "Final review", stage: "review" },
   ],
+  "quick-coding": [
+    { rails: ["qwen"], role: "Draft a small / fast code change", stage: "draft" },
+    { rails: ["claude"], role: "Verify and finish the change", stage: "execute" },
+  ],
   debugging: [
-    { rails: ["deepseek"], role: "Critique the failure and reasoning", stage: "analysis" },
+    {
+      rails: ["deepseek", "gptoss"],
+      role: "Critique the failure and reasoning",
+      stage: "analysis",
+    },
     { rails: ["claude"], role: "Apply the fix", stage: "execute" },
     { rails: ["codex"], role: "Final review", stage: "review" },
   ],
@@ -249,12 +293,25 @@ export const ROUTING_MATRIX: Record<CouncilTaskKind, RoutingStep[]> = {
     { rails: ["chatgpt", "codex"], role: "Synthesize the plan", stage: "synthesis" },
     { rails: ["claude"], role: "Execute the plan", stage: "execute" },
   ],
+  synthesis: [
+    {
+      rails: ["gemma", "gptoss"],
+      role: "Draft the reasoning / synthesis",
+      stage: "synthesis",
+    },
+    { rails: ["claude", "codex"], role: "Review the synthesis", stage: "review" },
+  ],
   summarization: [
     { rails: ["gemma"], role: "Draft the summary", stage: "summarize" },
     { rails: ["claude"], role: "Clean up and verify", stage: "cleanup" },
   ],
+  memory: [
+    { rails: ["nomic"], role: "Embed and search local memory", stage: "analysis" },
+    { rails: ["obsidian"], role: "Resolve against the durable memory", stage: "analysis" },
+  ],
   repo: [
     { rails: ["gitnexus"], role: "Repo graph and impact analysis", stage: "analysis" },
+    { rails: ["qwen"], role: "Draft the change", stage: "draft" },
     { rails: ["claude"], role: "Execute the change", stage: "execute" },
     { rails: ["codex"], role: "Final review", stage: "review" },
   ],
@@ -565,7 +622,7 @@ export function validateCouncilRun(raw: unknown): CouncilRunValidation {
     errors.push("taskId: missing or not a non-empty string");
   }
   if (typeof raw.kind !== "string" || !COUNCIL_TASK_KIND_SET.has(raw.kind)) {
-    errors.push("kind: missing or not one of the 6 council task kinds");
+    errors.push("kind: missing or not one of the 9 council task kinds");
   }
   if (typeof raw.title !== "string" || raw.title.length === 0) {
     errors.push("title: missing or empty");
@@ -597,7 +654,7 @@ export function validateCouncilRun(raw: unknown): CouncilRunValidation {
       }
       errors.push(...forbiddenKeysIn(turn, `turns[${i}]`));
       if (typeof turn.rail !== "string" || !COUNCIL_RAIL_SET.has(turn.rail)) {
-        errors.push(`turns[${i}].rail: not one of the 11 council rails`);
+        errors.push(`turns[${i}].rail: not one of the 13 council rails`);
       }
       if (typeof turn.role !== "string" || turn.role.length === 0) {
         errors.push(`turns[${i}].role: missing or empty`);
@@ -678,7 +735,7 @@ export function validateLocalModelFeedback(raw: unknown): FeedbackValidation {
     errors.push("rail: not a local rail (qwen/deepseek/gemma)");
   }
   if (typeof raw.taskKind !== "string" || !COUNCIL_TASK_KIND_SET.has(raw.taskKind)) {
-    errors.push("taskKind: not one of the 6 council task kinds");
+    errors.push("taskKind: not one of the 9 council task kinds");
   }
   if (typeof raw.promptSummary !== "string" || raw.promptSummary.length === 0) {
     errors.push("promptSummary: missing or empty");

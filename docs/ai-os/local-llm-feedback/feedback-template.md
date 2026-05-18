@@ -4,8 +4,8 @@
 > nothing acts on it automatically. See `README.md`.
 
 - **Run id:** <council-run-id>
-- **Rail:** <qwen | deepseek | gemma>
-- **Task kind:** <coding | debugging | research | planning | summarization | repo>
+- **Rail:** <qwen | deepseek | gemma | gptoss>
+- **Task kind:** <coding | quick-coding | debugging | research | planning | synthesis | summarization | memory | repo>
 - **Reviewer:** <claude | codex>
 
 ## Prompt summary

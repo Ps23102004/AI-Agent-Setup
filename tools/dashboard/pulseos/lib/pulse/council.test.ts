@@ -80,10 +80,10 @@ function feedback(overrides: Partial<LocalModelFeedback> = {}): LocalModelFeedba
 }
 
 describe("council vocabularies — separate from the PulseEvent schema", () => {
-  it("defines 11 rails, 6 event types, 6 task kinds", () => {
-    expect(COUNCIL_RAILS).toHaveLength(11);
+  it("defines 13 rails, 6 event types, 9 task kinds", () => {
+    expect(COUNCIL_RAILS).toHaveLength(13);
     expect(COUNCIL_EVENT_TYPES).toHaveLength(6);
-    expect(COUNCIL_TASK_KINDS).toHaveLength(6);
+    expect(COUNCIL_TASK_KINDS).toHaveLength(9);
   });
 
   it("the 6 council event types are DISJOINT from the 15 PulseEvent types", () => {
@@ -115,35 +115,60 @@ describe("council vocabularies — separate from the PulseEvent schema", () => {
       const info = COUNCIL_RAIL_INFO[rail];
       expect(info.rail).toBe(rail);
       expect(info.role.length).toBeGreaterThan(0);
-      expect(["available", "local-available", "planned"]).toContain(info.availability);
+      expect(["available", "local-available", "env-configured", "planned"]).toContain(
+        info.availability,
+      );
     }
   });
 
-  it("reflects the audited environment — Gemma + web models are planned only", () => {
-    expect(COUNCIL_RAIL_INFO.gemma.availability).toBe("planned");
-    expect(COUNCIL_RAIL_INFO.chatgpt.availability).toBe("planned");
-    expect(COUNCIL_RAIL_INFO.gemini.availability).toBe("planned");
-    expect(COUNCIL_RAIL_INFO.grok.availability).toBe("planned");
+  it("reflects the audited environment — local models installed, web keys env-configured", () => {
+    // Seven local Ollama models are installed (audited 2026-05-18).
     expect(COUNCIL_RAIL_INFO.qwen.availability).toBe("local-available");
     expect(COUNCIL_RAIL_INFO.deepseek.availability).toBe("local-available");
+    expect(COUNCIL_RAIL_INFO.gemma.availability).toBe("local-available");
+    expect(COUNCIL_RAIL_INFO.gptoss.availability).toBe("local-available");
+    expect(COUNCIL_RAIL_INFO.nomic.availability).toBe("local-available");
+    // Web provider API keys are set — env-configured, not live-connected.
+    expect(COUNCIL_RAIL_INFO.chatgpt.availability).toBe("env-configured");
+    expect(COUNCIL_RAIL_INFO.gemini.availability).toBe("env-configured");
+    expect(COUNCIL_RAIL_INFO.grok.availability).toBe("env-configured");
     expect(COUNCIL_RAIL_INFO.codex.availability).toBe("available");
   });
 });
 
 describe("routing matrix — declarative metadata, not dispatch", () => {
-  it("covers all 6 task kinds with the expected review order", () => {
+  it("covers all 9 task kinds with the expected review order", () => {
     for (const kind of COUNCIL_TASK_KINDS) {
       expect(routeFor(kind).length).toBeGreaterThan(0);
     }
     // coding: Qwen draft -> Claude execute -> Codex review.
     expect(routeFor("coding").map((s) => s.rails[0])).toEqual(["qwen", "claude", "codex"]);
+    expect(routeFor("quick-coding").map((s) => s.rails[0])).toEqual(["qwen", "claude"]);
     expect(routeFor("debugging").map((s) => s.rails[0])).toEqual([
       "deepseek",
       "claude",
       "codex",
     ]);
+    expect(routeFor("synthesis").map((s) => s.rails[0])).toEqual(["gemma", "claude"]);
     expect(routeFor("summarization").map((s) => s.rails[0])).toEqual(["gemma", "claude"]);
-    expect(routeFor("repo").map((s) => s.rails[0])).toEqual(["gitnexus", "claude", "codex"]);
+    expect(routeFor("memory").map((s) => s.rails[0])).toEqual(["nomic", "obsidian"]);
+    expect(routeFor("repo").map((s) => s.rails[0])).toEqual([
+      "gitnexus",
+      "qwen",
+      "claude",
+      "codex",
+    ]);
+  });
+
+  it("debugging early-step lists DeepSeek and GPT-OSS as alternatives", () => {
+    expect(ROUTING_MATRIX.debugging[0].rails).toEqual(["deepseek", "gptoss"]);
+    expect(ROUTING_MATRIX.synthesis[0].rails).toEqual(["gemma", "gptoss"]);
+  });
+
+  it("the memory route is a retrieval lane — no codex review step", () => {
+    const memory = routeFor("memory");
+    expect(memory.flatMap((s) => s.rails)).not.toContain("codex");
+    expect(memory.flatMap((s) => s.rails)).not.toContain("claude");
   });
 
   it("every coding/debugging/repo path ends with a codex review step", () => {
@@ -291,8 +316,13 @@ describe("validateLocalModelFeedback — the feedback loop", () => {
     expect(validateLocalModelFeedback({ ...feedback(), dispatch: "x" }).valid).toBe(false);
   });
 
-  it("isLocalRail recognises exactly qwen/deepseek/gemma", () => {
+  it("isLocalRail recognises the feedback-tracked local rails — not nomic", () => {
     expect(LOCAL_RAILS.every((r) => isLocalRail(r))).toBe(true);
+    expect(isLocalRail("qwen")).toBe(true);
+    expect(isLocalRail("gptoss")).toBe(true);
+    // nomic is a local rail, but it produces embeddings — the feedback loop
+    // tracks reviewable deliberation output only.
+    expect(isLocalRail("nomic")).toBe(false);
     expect(isLocalRail("codex")).toBe(false);
   });
 });

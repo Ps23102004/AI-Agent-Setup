@@ -19,7 +19,7 @@
  * CI on drift. PulseOS itself never calls this — only the operator does.
  *
  * Usage:
- *   node scripts/pulse-council.mjs route  --kind coding|debugging|research|planning|summarization|repo
+ *   node scripts/pulse-council.mjs route  --kind coding|quick-coding|debugging|research|planning|synthesis|summarization|memory|repo
  *   node scripts/pulse-council.mjs record --file <path-to-council-run.json>
  *   node scripts/pulse-council.mjs list
  */
@@ -43,6 +43,8 @@ export const COUNCIL_RAILS = [
   "qwen",
   "deepseek",
   "gemma",
+  "gptoss",
+  "nomic",
   "gitnexus",
   "obsidian",
   "phone",
@@ -61,10 +63,13 @@ export const COUNCIL_EVENT_TYPES = [
 /** Mirrors COUNCIL_TASK_KINDS in lib/pulse/council.ts. */
 export const COUNCIL_TASK_KINDS = [
   "coding",
+  "quick-coding",
   "debugging",
   "research",
   "planning",
+  "synthesis",
   "summarization",
+  "memory",
   "repo",
 ];
 
@@ -80,8 +85,12 @@ export const ROUTING_MATRIX = {
     { rails: ["claude"], role: "Execute the verified change", stage: "execute" },
     { rails: ["codex"], role: "Final review", stage: "review" },
   ],
+  "quick-coding": [
+    { rails: ["qwen"], role: "Draft a small / fast code change", stage: "draft" },
+    { rails: ["claude"], role: "Verify and finish the change", stage: "execute" },
+  ],
   debugging: [
-    { rails: ["deepseek"], role: "Critique the failure and reasoning", stage: "analysis" },
+    { rails: ["deepseek", "gptoss"], role: "Critique the failure and reasoning", stage: "analysis" },
     { rails: ["claude"], role: "Apply the fix", stage: "execute" },
     { rails: ["codex"], role: "Final review", stage: "review" },
   ],
@@ -93,12 +102,21 @@ export const ROUTING_MATRIX = {
     { rails: ["chatgpt", "codex"], role: "Synthesize the plan", stage: "synthesis" },
     { rails: ["claude"], role: "Execute the plan", stage: "execute" },
   ],
+  synthesis: [
+    { rails: ["gemma", "gptoss"], role: "Draft the reasoning / synthesis", stage: "synthesis" },
+    { rails: ["claude", "codex"], role: "Review the synthesis", stage: "review" },
+  ],
   summarization: [
     { rails: ["gemma"], role: "Draft the summary", stage: "summarize" },
     { rails: ["claude"], role: "Clean up and verify", stage: "cleanup" },
   ],
+  memory: [
+    { rails: ["nomic"], role: "Embed and search local memory", stage: "analysis" },
+    { rails: ["obsidian"], role: "Resolve against the durable memory", stage: "analysis" },
+  ],
   repo: [
     { rails: ["gitnexus"], role: "Repo graph and impact analysis", stage: "analysis" },
+    { rails: ["qwen"], role: "Draft the change", stage: "draft" },
     { rails: ["claude"], role: "Execute the change", stage: "execute" },
     { rails: ["codex"], role: "Final review", stage: "review" },
   ],
@@ -163,7 +181,7 @@ export function validateCouncilRun(raw) {
   if (typeof raw.id !== "string" || raw.id.length === 0) errors.push("id: missing");
   if (typeof raw.taskId !== "string" || raw.taskId.length === 0) errors.push("taskId: missing");
   if (typeof raw.kind !== "string" || !COUNCIL_TASK_KINDS.includes(raw.kind))
-    errors.push("kind: not one of the 6 council task kinds");
+    errors.push("kind: not one of the 9 council task kinds");
   if (typeof raw.title !== "string" || raw.title.length === 0) errors.push("title: missing");
   if (typeof raw.requestedAt !== "string" || Number.isNaN(Date.parse(raw.requestedAt)))
     errors.push("requestedAt: not an ISO-8601 timestamp");
@@ -184,7 +202,7 @@ export function validateCouncilRun(raw) {
       }
       errors.push(...forbiddenKeysIn(turn, `turns[${i}]`));
       if (typeof turn.rail !== "string" || !COUNCIL_RAILS.includes(turn.rail))
-        errors.push(`turns[${i}].rail: not one of the 11 council rails`);
+        errors.push(`turns[${i}].rail: not one of the 13 council rails`);
       if (typeof turn.role !== "string" || turn.role.length === 0)
         errors.push(`turns[${i}].role: missing`);
       if (typeof turn.outputSummary !== "string" || turn.outputSummary.length === 0)

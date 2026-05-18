@@ -15,6 +15,14 @@ How to give PulseOS the API keys for the AI Council's Tier-3 web providers
 | `GEMINI_API_KEY` | Google Gemini | `gemini` (Tier 3) |
 | `XAI_API_KEY` | xAI / Grok | `grok` (Tier 3) |
 
+## Status — 2026-05-18
+
+All three keys are **set** in `tools/dashboard/pulseos/.env.local` (git-ignored,
+never committed). The three web rails are therefore `env-configured` in
+`COUNCIL_RAIL_INFO`, and their dashboard cards show **Configured**. This was
+verified by **presence only** — the key *values* were never read or printed.
+The full provider registration: `30-provider-rails.md`.
+
 ## The rule
 
 **Secrets never enter the repo.** No key value goes in a commit, a note, a
@@ -59,7 +67,8 @@ The `/api/status` route checks, **server-side**, whether each web provider's
   read into the payload, logged, or sent to the browser.
 - A web provider shows **"Configured"** on the dashboard iff its env var is set,
   and **"not set"** otherwise — with a hint pointing here.
-- `pulseos.config.json` marks `gemini` and `grok` with `"status": "env-check"`.
+- `pulseos.config.json` marks `openai`, `gemini`, and `grok` with
+  `"status": "env-check"`.
 
 That is the whole integration. **No request is made to any provider.** The
 dashboard reflects *configuration*, not connectivity.

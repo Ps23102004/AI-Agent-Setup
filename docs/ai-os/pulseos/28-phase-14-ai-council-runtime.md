@@ -29,9 +29,11 @@ A `CouncilRun` is an **append-only observability record** describing a
 deliberation that already happened. It is a SEPARATE local shape — never a
 `PulseEvent`, never an `ApprovalIntent`, never an `ActionRequest`.
 
-- **11 council rails** — `codex`, `claude`, `chatgpt`, `gemini`, `grok`,
-  `qwen`, `deepseek`, `gemma`, `gitnexus`, `obsidian`, `phone`. Each carries
-  tier + role + audited availability metadata.
+- **13 council rails** — `codex`, `claude`, `chatgpt`, `gemini`, `grok`,
+  `qwen`, `deepseek`, `gemma`, `gptoss`, `nomic`, `gitnexus`, `obsidian`,
+  `phone`. Each carries tier + role + audited availability metadata. (The
+  `gptoss` and `nomic` rails were added by the 2026-05-18 provider
+  registration — `30-provider-rails.md`.)
 - **6 council event types** — `council.requested`, `council.model.started`,
   `council.model.responded`, `council.model.reviewed`,
   `council.feedback.generated`, `council.finalized`. They are a SEPARATE
@@ -45,20 +47,27 @@ deliberation that already happened. It is a SEPARATE local shape — never a
 ## The routing matrix
 
 `ROUTING_MATRIX` is **declarative metadata** — a taxonomy of the expected review
-order. It is plain data; it dispatches nothing.
+order. It is plain data; it dispatches nothing. The 2026-05-18 provider
+registration expanded it from 6 to 9 task kinds — full registry in
+`30-provider-rails.md`.
 
 | Task kind | Routing path |
 |-----------|--------------|
-| `coding` | Qwen draft → Claude execute → Codex review |
-| `debugging` | DeepSeek critique → Claude fix → Codex review |
-| `research` | Gemini / Grok / ChatGPT synthesis → Claude / Codex review |
+| `coding` | Qwen3-Coder draft → Claude execute → Codex review |
+| `quick-coding` | Qwen2.5-Coder draft → Claude verify |
+| `debugging` | DeepSeek + GPT-OSS critique → Claude fix → Codex review |
+| `research` | Gemini / OpenAI / Grok synthesis → Claude / Codex review |
 | `planning` | ChatGPT / Codex synthesis → Claude execute |
-| `summarization` | Gemma draft → Claude cleanup |
-| `repo` | GitNexus analysis → Claude execute → Codex review |
+| `synthesis` | Gemma4-31B + GPT-OSS draft → Claude / Codex review |
+| `summarization` | Gemma4-26B draft → Claude cleanup |
+| `memory` | Nomic embeddings → Obsidian / PulseOS durable memory |
+| `repo` | GitNexus analysis → local-model draft → Claude execute → Codex review |
 
 The invariant: weaker / narrower / local models appear early; the stronger
 review agents — Claude, then Codex — appear last. **Claude + Codex review is the
-trust boundary** for anything that could influence implementation.
+trust boundary** for anything that could influence implementation. The `memory`
+route is the sole exception — a retrieval lane that influences nothing
+executable, so it carries no review step.
 
 ## Local-LLM feedback loop
 

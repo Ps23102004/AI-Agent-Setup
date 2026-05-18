@@ -74,6 +74,7 @@ function deriveState(def: AgentDef, x: DeriveInput): { state: AgentState; detail
           }
         : { state: "stub", detail: "CLI not detected on PATH · provider API not wired." };
 
+    case "openai":
     case "gemini":
     case "grok":
       return x.apiKeyPresent

@@ -16,8 +16,8 @@ legible: you always know which lane a task is in.
 | **Codex** | Planning + the review gate | Codex CLI (`gpt-5.5`) | observed P1 | Executing code; being simulated |
 | **Claude** | Execution / operator | Claude Code | observed P1 | Acting outside task scope; self-approval |
 | **GitNexus** | Code graph, blast radius, change scope | GitNexus MCP / CLI | collector P2 | Editing code |
-| **Research** | Research, critique, second opinions | ChatGPT, Gemini, Grok | deferred → P3 | Presenting unverified claims as fact |
-| **Local LLM** | Advisory drafts / fallback | Qwen-Coder, DeepSeek-R1-class, Gemma-class (Ollama) | deferred → P3 | Approving production changes; acting |
+| **Research** | Research, critique, second opinions | OpenAI, Gemini, Grok — env-configured | deferred → P3 | Presenting unverified claims as fact |
+| **Local LLM** | Advisory drafts / fallback | 7 Ollama models — Qwen ×2, DeepSeek-R1, Gemma4 ×2, GPT-OSS, Nomic-embed | deferred → P3 | Approving production changes; acting |
 | **Memory** | Durable logging + indexing | Obsidian, `obsidian-mind` RAG | metadata P1 / collector P2 | Auto-writing the vault |
 | **Phone** | Report progress; capture replies | OpenClaw / iMessage | mock P1 → live P3 | Spamming; triggering actions on reply |
 | **Dashboard** | Visualize state | PulseOS `:4317` + embedded PulseCore graph | P1 | Mutating Hub state; action buttons |
@@ -45,14 +45,20 @@ Runs `gitnexus_impact` before edits and `detect_changes` before commits.
 Emits `gitnexus.analysis` events with blast-radius/risk. In P2 a read-only
 collector reads GitNexus output; in P1 these events are fixtures.
 
-### Research rail — ChatGPT / Gemini / Grok *(deferred → P3)*
-Research, doc lookups, aggressive critique. Deferred: it adds external-provider
-complexity with no value to the first observability proof (Codex review §2).
+### Research rail — OpenAI / Gemini / Grok *(deferred → P3)*
+Research, doc lookups, aggressive critique. The three web providers are
+**env-configured** as of 2026-05-18 (`OPENAI_API_KEY` / `GEMINI_API_KEY` /
+`XAI_API_KEY` set — see `30-provider-rails.md`), but PulseOS observing them is
+still deferred: wiring a live API call adds external-provider complexity with
+no value to the first observability proof (Codex review §2), and stays gated.
 
-### Local LLM rail — Qwen / DeepSeek / Gemma *(deferred → P3)*
-Advisory local inference via the `ai-os-llm-router` (loopback-only). Output is
-always advisory — it never approves production changes. Deferred for the same
-reason as Research.
+### Local LLM rail — Qwen / DeepSeek / Gemma / GPT-OSS / Nomic *(deferred → P3)*
+Advisory local inference via Ollama (loopback-only). Seven models are installed
+and registered (`30-provider-rails.md`): `qwen3-coder:30b` + `qwen2.5-coder:14b`
+(coding), `deepseek-r1:14b` (debug critic), `gemma4:31b` + `gemma4:26b`
+(synthesis / summary), `gpt-oss:20b` (local reasoning), `nomic-embed-text`
+(embeddings). Output is always advisory — it never approves production changes.
+PulseOS observing the rail is deferred for the same reason as Research.
 
 ### Memory rail — Obsidian
 Durable world model. Tasks carry an `obsidian_note` link (read-only metadata in

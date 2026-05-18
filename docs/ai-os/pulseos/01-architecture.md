@@ -13,7 +13,11 @@ single-operator, safety-gated AI OS.
 - **Companion docs:** `02-pulse-hub.md`, `03-neuralos-dashboard.md`,
   `04-agent-rails.md`, `05-strand-templates.md`, `06-event-schema.md`,
   `07-phone-reporting.md`, `08-tool-audit.md`, `09-phase-1-observer.md`,
+  `28-phase-14-ai-council-runtime.md`, `30-provider-rails.md`,
   `codex-review.md`.
+- **Provider rails:** the AI Council's local Ollama models and env-driven web
+  providers are registered in `30-provider-rails.md` (audited 2026-05-18). The
+  registry is descriptive metadata only — PulseOS calls no model (see §5).
 - **Reviewed:** real Codex CLI architecture review — verdict **MODIFY**; the 5
   required changes are applied throughout these docs (`codex-review.md`).
 - **Governs nothing executable.** PulseOS observes and visualizes. It does not

@@ -23,8 +23,9 @@ export interface AgentDef {
 export const AGENTS: AgentDef[] = [
   { id: "claude",    label: "Claude",    role: "Operator · Coder · Executor", kind: "provider", cli: "claude" },
   { id: "codex",     label: "Codex",     role: "Planner · Reviewer",          kind: "provider", cli: "codex" },
-  { id: "gemini",    label: "Gemini",    role: "Researcher",                  kind: "provider", apiKeyEnv: "GEMINI_API_KEY" },
-  { id: "grok",      label: "Grok",      role: "Critic · Social Research",    kind: "provider", apiKeyEnv: "XAI_API_KEY" },
+  { id: "openai",    label: "OpenAI",    role: "Web Strategy · Synthesis",    kind: "provider", apiKeyEnv: "OPENAI_API_KEY" },
+  { id: "gemini",    label: "Gemini",    role: "Deep Research · Large Context", kind: "provider", apiKeyEnv: "GEMINI_API_KEY" },
+  { id: "grok",      label: "Grok",      role: "Critic · Trend Research",     kind: "provider", apiKeyEnv: "XAI_API_KEY" },
   { id: "local-llm", label: "Local LLM", role: "Private · Offline (Ollama)",  kind: "service", cli: "ollama", httpProbe: "ollama" },
   { id: "gitnexus",  label: "GitNexus",  role: "Repo Graph · Impact",         kind: "tool", cli: "gitnexus" },
   { id: "obsidian",  label: "Obsidian",  role: "Long-term Memory",            kind: "tool", fsCheck: "obsidian-vault" },
