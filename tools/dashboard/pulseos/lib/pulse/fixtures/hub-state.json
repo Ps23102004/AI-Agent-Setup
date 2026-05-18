@@ -1,0 +1,54 @@
+{
+  "generated_at": "2026-05-17T10:00:00Z",
+  "phase": "P1 Observer",
+  "tasks": [
+    {
+      "id": "task-2026-0517-helix-01",
+      "title": "Fix retry logic in sol-runner",
+      "project": "helix",
+      "parent": null,
+      "obsidian_note": "04 - Project Helix/sol/Journal.md",
+      "created_at": "2026-05-17T09:00:00Z"
+    }
+  ],
+  "agents": [
+    { "id": "codex", "label": "Codex", "rail": "codex", "kind": "agent", "liveness": "online" },
+    { "id": "claude", "label": "Claude Code", "rail": "claude", "kind": "agent", "liveness": "online" },
+    { "id": "gitnexus", "label": "GitNexus", "rail": "gitnexus", "kind": "tool", "liveness": "online" },
+    { "id": "research", "label": "Research", "rail": "research", "kind": "agent", "liveness": "offline", "note": "Research rail (ChatGPT/Gemini/Grok) deferred to P3" },
+    { "id": "local-llm", "label": "Local LLM", "rail": "local-llm", "kind": "tool", "liveness": "offline", "note": "Local LLM rail (Ollama) deferred to P3" },
+    { "id": "memory", "label": "Obsidian", "rail": "memory", "kind": "tool", "liveness": "online" },
+    { "id": "phone", "label": "Phone", "rail": "phone", "kind": "tool", "liveness": "degraded", "note": "OpenClaw iMessage crash-loops — mock only (07-phone-reporting.md)" },
+    { "id": "dashboard", "label": "PulseOS", "rail": "dashboard", "kind": "tool", "liveness": "online" },
+    { "id": "validation", "label": "Validation", "rail": "validation", "kind": "tool", "liveness": "online" }
+  ],
+  "projects": [
+    { "id": "helix", "label": "Project Helix" },
+    { "id": "ai-os", "label": "AI OS" },
+    { "id": "air-quality", "label": "Air Quality" },
+    { "id": "devtanya", "label": "Devtanya" },
+    { "id": "university", "label": "University" }
+  ],
+  "sessions": [
+    {
+      "id": "session-helix-01",
+      "task_id": "task-2026-0517-helix-01",
+      "transcripts": {
+        "codex": [
+          "[codex] Planning: fix retry logic in sol-runner ([sol] workspace).",
+          "[codex] Plan: 4 steps. retryWithBackoff is HIGH risk — request human approval.",
+          "[codex] Review of diff: approve. Backoff cap is correct; tests cover the path."
+        ],
+        "claude": [
+          "[claude] Plan approved. Scope: sol-runner retry path, 2 files expected.",
+          "[claude] Edited src/runner/retry.ts — clamp backoff, add jitter.",
+          "[claude] Handing diff to Codex for review."
+        ],
+        "validation": [
+          "[validation] runner-unit suite started.",
+          "[validation] 41/41 passed in 108s."
+        ]
+      }
+    }
+  ]
+}

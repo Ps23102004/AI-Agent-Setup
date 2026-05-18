@@ -1,9 +1,22 @@
 import { Activity } from "lucide-react";
+import Link from "next/link";
 
 import { Badge } from "@/components/ui/badge";
 import type { PulseConfig } from "@/lib/config";
+import { cn } from "@/lib/utils";
 
-export function Header({ config }: { config: PulseConfig }) {
+const NAV = [
+  { id: "dashboard", label: "Dashboard", href: "/" },
+  { id: "observer", label: "Observer", href: "/observer" },
+] as const;
+
+export function Header({
+  config,
+  active = "dashboard",
+}: {
+  config: PulseConfig;
+  active?: "dashboard" | "observer";
+}) {
   const helixMode = config.helix?.workflowMode ?? "unknown";
   const port = config.dashboard?.port ?? 4317;
 
@@ -24,9 +37,27 @@ export function Header({ config }: { config: PulseConfig }) {
             <p className="text-[11px] text-muted">AI Operating System · orchestration dashboard</p>
           </div>
         </div>
-        <div className="flex items-center gap-2">
-          <Badge variant="neutral">Helix: {helixMode}</Badge>
-          <Badge variant="neutral">:{port}</Badge>
+        <div className="flex items-center gap-4">
+          <nav className="flex items-center gap-1">
+            {NAV.map((item) => (
+              <Link
+                key={item.id}
+                href={item.href}
+                className={cn(
+                  "rounded-md px-2.5 py-1 text-xs font-medium transition-colors",
+                  active === item.id
+                    ? "bg-accent/15 text-accent"
+                    : "text-muted hover:bg-panelhover hover:text-slate-200",
+                )}
+              >
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+          <div className="flex items-center gap-2">
+            <Badge variant="neutral">Helix: {helixMode}</Badge>
+            <Badge variant="neutral">:{port}</Badge>
+          </div>
         </div>
       </div>
     </header>
