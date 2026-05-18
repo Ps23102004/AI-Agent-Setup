@@ -8,6 +8,8 @@ record; the vault holds the live note.
 |-------|---------------------|
 | `curated-workflow-upgrade-note.md` | `06 - AI Setup/AI-OS Curated Workflow Upgrade.md` |
 | `installation-log-entry.md` | appended to `06 - AI Setup/04 - Installation Log.md` |
+| `pulseos-note.md` | `06 - AI Setup/PulseOS — AI OS Orchestration Layer.md` |
+| `pulseos-installation-log-entry.md` | appended to `06 - AI Setup/04 - Installation Log.md` |
 
 Agents and MCP never auto-write the vault. The operator applies these drafts
 with user oversight.
