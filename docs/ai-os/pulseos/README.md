@@ -49,20 +49,29 @@ applied — `codex-review.md`).
 | `37-phase-21-browser-layer.md` | Phase 21 — the planning-only browser layer |
 | `38-phase-22-memory-intelligence.md` | Phase 22 — nomic-embedding memory retrieval |
 | `39-phase-23-supervised-demo.md` | Phase 23 — the supervised end-to-end demo |
-| `codex-review*.md` | The real Codex CLI architecture + roadmap reviews (incl. `codex-review-phases-15-23.md`) |
+| `40-phase-24-council-feedback.md` | Phase 24 — council feedback-loop hardening (`LocalModelFeedback` log, searchable, memory-indexed) |
+| `41-phase-25-web-provider-call.md` | Phase 25 — the bounded live web-provider call (`pulse-web`, OpenAI, `--live`-gated) |
+| `42-phase-26-phone-live.md` | Phase 26 — gated real outbound phone notification (9-gate readiness proof; dry-run unless all met) |
+| `43-phase-27-neural-brain-ui.md` | Phase 27 — the neural-brain UI foundation + the visual roadmap |
+| `codex-review*.md` | The real Codex CLI architecture + roadmap reviews (incl. `codex-review-phases-15-23.md`, `codex-review-phases-24-27.md`) |
 | `events/` | `pulse-event.schema.json` + `sample-feed.jsonl` fixtures |
 
 ## Status
 
-**Phases 1–23 built.** Phases 1–14 are the read-only Observer + council
+**Phases 1–27 built.** Phases 1–14 are the read-only Observer + council
 record-and-display. Phases 15–23 (`31`–`39`, gated by
 `codex-review-phases-15-23.md`) add **real local-model invocation**, the
 **council runtime executor**, dry-run phone dispatch, the hash-chained approval
 bridge, the controlled-action allowlist, neural UI + real Octogent integration,
 the planning-only browser layer, nomic-embedding memory retrieval, and the
-supervised end-to-end demo. The PulseOS web app (`:4317`) stays a commandless,
-read-only observatory — every real call or action runs only through an
-operator-invoked `pulse-*` CLI.
+supervised end-to-end demo. Phases 24–27 (`40`–`43`, gated by
+`codex-review-phases-24-27.md`) add the **council feedback loop** (hardened
+`LocalModelFeedback`, searchable + memory-indexed), the **bounded live
+web-provider call** (`pulse-web`, OpenAI, `--live`-gated), the **gated real
+outbound phone notification** (a 9-gate readiness proof — dry-run unless every
+gate passes), and the **neural-brain UI foundation**. The PulseOS web app
+(`:4317`) stays a commandless, read-only observatory — every real call or
+action runs only through an operator-invoked `pulse-*` CLI.
 
 ## The one rule
 
