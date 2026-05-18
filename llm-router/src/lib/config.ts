@@ -37,11 +37,13 @@ export function loadConfig(): LlmRouterConfig {
   } catch {
     /* fall through to defaults */
   }
+  const clamp = (v: number | undefined, fallback: number, min: number, max: number): number =>
+    Math.min(Math.max(typeof v === "number" && Number.isFinite(v) ? v : fallback, min), max);
   return {
     ollamaUrl: raw.ollamaUrl ?? "http://localhost:11434",
-    timeoutMs: raw.timeoutMs ?? 120_000,
-    maxRetries: raw.maxRetries ?? 2,
-    maxPromptChars: raw.maxPromptChars ?? 24_000,
+    timeoutMs: clamp(raw.timeoutMs, 120_000, 1_000, 600_000),
+    maxRetries: clamp(raw.maxRetries, 2, 0, 5),
+    maxPromptChars: clamp(raw.maxPromptChars, 24_000, 100, 200_000),
     routing: raw.routing ?? {},
   };
 }

@@ -60,6 +60,7 @@ export async function generate(
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ model, prompt, stream: false }),
+      signal: controller.signal,
     });
     if (!res.ok) return { ok: false, output: "", error: `HTTP ${res.status}` };
     const data = (await res.json()) as { response?: string };
