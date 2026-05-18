@@ -33,6 +33,7 @@ import {
 import { parseCouncilLog, validateCouncilRun, type CouncilRun } from "@/lib/pulse/council";
 import { mergeLiveness } from "@/lib/pulse/derive";
 import { parseInvocationLog, type ModelInvocation } from "@/lib/pulse/model-adapter";
+import { unreachableOctogent, type OctogentState } from "@/lib/pulse/octogent";
 import { parsePhoneSendLog, type PhoneSendRecord } from "@/lib/pulse/phone-dispatch";
 import type {
   EventSource,
@@ -44,6 +45,7 @@ import type {
 import { resolveEventLog, type InvalidEvent } from "@/lib/pulse/validate";
 
 import { collectLiveness } from "./liveness";
+import { collectOctogent } from "./octogent";
 import { collectSignals } from "./signals";
 
 export interface ObserverPayload {
@@ -102,6 +104,13 @@ export interface ObserverPayload {
   controlResults: ControlledActionResult[];
   /** Whether the Phase 19 kill switch (`.pulseos/KILL`) is engaged. */
   killSwitchEngaged: boolean;
+  /**
+   * The Octogent integration state (Phase 20) — the result of one read-only
+   * probe of the already-running local Octogent API. `dataSource` is `real`
+   * when the API answered, `unreachable` otherwise — Octogent state is never
+   * faked and has no fixture fallback.
+   */
+  octogent: OctogentState;
   /** Whether `events` came from the local runtime log or the fixture. */
   eventSource: EventSource;
   /** Whether Hub node liveness is real or from the fixture. */
@@ -331,6 +340,7 @@ export function loadObserverPayload(): ObserverPayload {
     approvalGrants: readApprovalGrants(),
     controlResults: readControlResults(),
     killSwitchEngaged: readKillSwitch(),
+    octogent: unreachableOctogent("not probed — sync payload (use loadObserverPayloadLive)"),
     livenessSource: "fixture",
     generatedAt: new Date().toISOString(),
   };
@@ -345,14 +355,18 @@ export function loadObserverPayload(): ObserverPayload {
  */
 export async function loadObserverPayloadLive(): Promise<ObserverPayload> {
   const base = loadObserverPayload();
-  const [liveness, signals] = await Promise.all([
+  const [liveness, signals, octogent] = await Promise.all([
     collectLiveness().catch(() => null),
     collectSignals().catch(() => [] as InfraSignal[]),
+    collectOctogent().catch((err) =>
+      unreachableOctogent(`Octogent probe failed — ${(err as Error).message}`),
+    ),
   ]);
   return {
     ...base,
     hub: liveness ? mergeLiveness(base.hub, liveness) : base.hub,
     signals,
+    octogent,
     livenessSource: liveness ? "live" : "fixture",
   };
 }

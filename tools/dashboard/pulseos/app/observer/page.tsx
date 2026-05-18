@@ -40,6 +40,7 @@ export default async function ObserverPage() {
     approvalGrants,
     controlResults,
     killSwitchEngaged,
+    octogent,
     eventSource,
     livenessSource,
   } = await loadObserverPayloadLive();
@@ -62,6 +63,7 @@ export default async function ObserverPage() {
         approvalGrants={approvalGrants}
         controlResults={controlResults}
         killSwitchEngaged={killSwitchEngaged}
+        octogent={octogent}
         eventSource={eventSource}
         livenessSource={livenessSource}
       />

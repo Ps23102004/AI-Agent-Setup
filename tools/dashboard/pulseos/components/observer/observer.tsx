@@ -15,7 +15,9 @@ import { DetailPanel } from "@/components/observer/detail-panel";
 import { EventFeed } from "@/components/observer/event-feed";
 import { MemoryLinks } from "@/components/observer/memory-links";
 import { ModelRuns } from "@/components/observer/model-runs";
+import { NeuralRails } from "@/components/observer/neural-rails";
 import { NodeGraph } from "@/components/observer/node-graph";
+import { OctogentPanel } from "@/components/observer/octogent-panel";
 import { NotificationReadiness } from "@/components/observer/notification-readiness";
 import { NotificationTransport } from "@/components/observer/notification-transport";
 import { PhoneSends } from "@/components/observer/phone-sends";
@@ -36,6 +38,7 @@ import type { ApprovalGrant } from "@/lib/pulse/approval-bridge";
 import type { CouncilRun } from "@/lib/pulse/council";
 import type { ControlledActionResult } from "@/lib/pulse/controlled-actions";
 import type { ModelInvocation } from "@/lib/pulse/model-adapter";
+import type { OctogentState } from "@/lib/pulse/octogent";
 import { deriveNotifications } from "@/lib/pulse/notify";
 import type { PhoneSendRecord } from "@/lib/pulse/phone-dispatch";
 import type {
@@ -48,15 +51,17 @@ import type {
 } from "@/lib/pulse/schema";
 import type { InvalidEvent } from "@/lib/pulse/validate";
 
-/** The persistent safety rail — Phase, data mode, and the no-action-surface fact. */
+/** The persistent safety rail — Phase, data mode, kill switch, no-action fact. */
 function SafetyRail({
   phase,
   eventSource,
   livenessSource,
+  killSwitchEngaged,
 }: {
   phase: string;
   eventSource: EventSource;
   livenessSource: LivenessSource;
+  killSwitchEngaged: boolean;
 }) {
   const liveEvents = eventSource === "local";
   const liveLiveness = livenessSource === "live";
@@ -82,7 +87,14 @@ function SafetyRail({
         </span>
       </span>
       <span className="text-muted">·</span>
-      <span className="font-medium text-rose-300/90">actions unavailable</span>
+      <span className="text-slate-300">
+        kill switch:{" "}
+        <span className={killSwitchEngaged ? "font-semibold text-rose-300" : "text-emerald-300"}>
+          {killSwitchEngaged ? "ENGAGED" : "clear"}
+        </span>
+      </span>
+      <span className="text-muted">·</span>
+      <span className="font-medium text-rose-300/90">no action surface on this page</span>
     </div>
   );
 }
@@ -110,6 +122,7 @@ export function Observer({
   approvalGrants,
   controlResults,
   killSwitchEngaged,
+  octogent,
   eventSource,
   livenessSource,
 }: {
@@ -126,6 +139,7 @@ export function Observer({
   approvalGrants: ApprovalGrant[];
   controlResults: ControlledActionResult[];
   killSwitchEngaged: boolean;
+  octogent: OctogentState;
   eventSource: EventSource;
   livenessSource: LivenessSource;
 }) {
@@ -142,6 +156,13 @@ export function Observer({
   const memoryLinks = deriveMemoryLinks(hub, events);
   const advisoryEvents = deriveAdvisoryEvents(events);
   const notifications = deriveNotifications(events);
+  const neuralCounts = {
+    modelInvocations: modelInvocations.length,
+    councilRuns: councilRuns.length,
+    phoneSends: phoneSends.length,
+    controlResults: controlResults.length,
+    approvalGrants: approvalGrants.length,
+  };
 
   return (
     <div className="mx-auto max-w-7xl px-6 pt-5">
@@ -153,7 +174,12 @@ export function Observer({
         </span>
       </div>
 
-      <SafetyRail phase={hub.phase} eventSource={eventSource} livenessSource={livenessSource} />
+      <SafetyRail
+        phase={hub.phase}
+        eventSource={eventSource}
+        livenessSource={livenessSource}
+        killSwitchEngaged={killSwitchEngaged}
+      />
 
       <SessionLedger entries={ledger} eventSource={eventSource} />
 
@@ -166,6 +192,14 @@ export function Observer({
 
       <div className="mt-4">
         <SignalsStrip signals={signals} />
+      </div>
+
+      <div className="mt-4">
+        <NeuralRails counts={neuralCounts} octogent={octogent} />
+      </div>
+
+      <div className="mt-4">
+        <OctogentPanel octogent={octogent} />
       </div>
 
       <div className="mt-4">
