@@ -1,0 +1,22 @@
+{
+  "name": "ai-os-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AI-OS read-only MCP servers (Phase 2D) — observe-only adapters; no mutation, no shell, no external sends.",
+  "type": "module",
+  "bin": {
+    "ai-os-mcp": "./dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "test": "node --test dist/readonly.test.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.0",
+    "zod": "^3.23.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.7",
+    "typescript": "^5.7.3"
+  }
+}
