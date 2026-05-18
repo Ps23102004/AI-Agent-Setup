@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 
 import { describe, expect, it } from "vitest";
 
-import { parseEventLog, validateEvent } from "./validate";
+import { OBSERVER_EVENT_CAP, parseEventLog, resolveEventLog, validateEvent } from "./validate";
 
 const FIXTURE = readFileSync(new URL("./fixtures/events.jsonl", import.meta.url), "utf8");
 
@@ -100,5 +100,53 @@ describe("parseEventLog", () => {
     expect(events).toHaveLength(0);
     expect(invalid).toHaveLength(2);
     expect(invalid[1].errors.join()).toMatch(/JSON/);
+  });
+});
+
+describe("resolveEventLog", () => {
+  const line = (over: Record<string, unknown>) => JSON.stringify(validEvent(over));
+
+  it("falls back to the fixture when there is no local log", () => {
+    const r = resolveEventLog(null, FIXTURE);
+    expect(r.eventSource).toBe("fixture");
+    expect(r.events).toHaveLength(14);
+  });
+
+  it("uses the local log when it has at least one valid event", () => {
+    const local = [line({ id: "evt-a", seq: 0 }), line({ id: "evt-b", seq: 1 })].join("\n");
+    const r = resolveEventLog(local, FIXTURE);
+    expect(r.eventSource).toBe("local");
+    expect(r.events).toHaveLength(2);
+  });
+
+  it("ignores malformed lines in the local log without crashing", () => {
+    const local = [line({ id: "evt-a", seq: 0 }), "{ broken", '{"bad":"event"}'].join("\n");
+    const r = resolveEventLog(local, FIXTURE);
+    expect(r.eventSource).toBe("local");
+    expect(r.events).toHaveLength(1);
+    expect(r.invalid).toHaveLength(2);
+  });
+
+  it("falls back to the fixture for an empty or all-malformed local log", () => {
+    expect(resolveEventLog("", FIXTURE).eventSource).toBe("fixture");
+    expect(resolveEventLog("   \n  ", FIXTURE).eventSource).toBe("fixture");
+    expect(resolveEventLog("{ broken\n{not json", FIXTURE).eventSource).toBe("fixture");
+  });
+
+  it("caps the events returned at OBSERVER_EVENT_CAP, keeping the most recent", () => {
+    const many = Array.from({ length: OBSERVER_EVENT_CAP + 25 }, (_, i) =>
+      line({ id: `evt-${i}`, seq: i }),
+    ).join("\n");
+    const r = resolveEventLog(many, FIXTURE);
+    expect(r.events).toHaveLength(OBSERVER_EVENT_CAP);
+    expect(r.events[r.events.length - 1].seq).toBe(OBSERVER_EVENT_CAP + 24);
+  });
+
+  it("is pure — resolves from content strings, touching no filesystem", () => {
+    // Given only strings it returns a result: it has no path to read or write,
+    // so Observer ingestion cannot write anything.
+    const r = resolveEventLog(line({ id: "evt-x", seq: 0 }), FIXTURE);
+    expect(r.eventSource).toBe("local");
+    expect(r.events).toHaveLength(1);
   });
 });

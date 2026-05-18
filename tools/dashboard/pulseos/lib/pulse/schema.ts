@@ -69,8 +69,11 @@ export interface LivenessInfo {
   note?: string;
 }
 
-/** Where an ObserverPayload's data came from. */
-export type ObserverSource = "fixture" | "live-liveness";
+/** Where the Observer's event log came from — the local runtime log, or the fixture. */
+export type EventSource = "fixture" | "local";
+
+/** Whether tool/agent liveness is real (one-shot probes) or from the fixture. */
+export type LivenessSource = "fixture" | "live";
 
 /** Status of one infrastructure signal. */
 export type InfraSignalStatus = "ok" | "warn" | "down" | "unknown";

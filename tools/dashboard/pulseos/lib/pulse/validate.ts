@@ -10,6 +10,7 @@ import {
   PULSE_EVENT_TYPES,
   PULSE_RAILS,
   PULSE_SEVERITIES,
+  type EventSource,
   type PulseEvent,
   type PulseEventType,
   type PulseRail,
@@ -134,4 +135,47 @@ export function parseEventLog(text: string): ParsedLog {
 
   events.sort((a, b) => a.seq - b.seq);
   return { events, invalid };
+}
+
+// ── Event-log resolution ────────────────────────────────────────────────────
+
+/** Max events the Observer payload returns — bounds the payload size. */
+export const OBSERVER_EVENT_CAP = 1000;
+
+export interface ResolvedEventLog {
+  events: PulseEvent[];
+  invalid: InvalidEvent[];
+  /** Whether these events came from the local runtime log or the fixture. */
+  eventSource: EventSource;
+}
+
+/**
+ * Resolve which event log the Observer shows. The local runtime log wins when
+ * it yields at least one valid event; otherwise the fixture is the fallback
+ * (no local log, an empty log, or a log with no valid lines).
+ *
+ * Pure — it takes log *content* and never touches the filesystem, so it can
+ * neither read nor write any file. Malformed lines are surfaced in `invalid`,
+ * never executed. The returned events are capped at `OBSERVER_EVENT_CAP`.
+ */
+export function resolveEventLog(
+  localContent: string | null,
+  fixtureContent: string,
+): ResolvedEventLog {
+  if (localContent !== null) {
+    const local = parseEventLog(localContent);
+    if (local.events.length > 0) {
+      return {
+        events: local.events.slice(-OBSERVER_EVENT_CAP),
+        invalid: local.invalid,
+        eventSource: "local",
+      };
+    }
+  }
+  const fixture = parseEventLog(fixtureContent);
+  return {
+    events: fixture.events.slice(-OBSERVER_EVENT_CAP),
+    invalid: fixture.invalid,
+    eventSource: "fixture",
+  };
 }

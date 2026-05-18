@@ -27,7 +27,8 @@ export const dynamic = "force-dynamic";
  */
 export default async function ObserverPage() {
   const config = loadConfig();
-  const { hub, events, invalid, signals, source } = await loadObserverPayloadLive();
+  const { hub, events, invalid, signals, eventSource, livenessSource } =
+    await loadObserverPayloadLive();
   const graph = deriveGraph(hub, events);
 
   return (
@@ -39,7 +40,8 @@ export default async function ObserverPage() {
         invalid={invalid}
         graph={graph}
         signals={signals}
-        source={source}
+        eventSource={eventSource}
+        livenessSource={livenessSource}
       />
     </main>
   );

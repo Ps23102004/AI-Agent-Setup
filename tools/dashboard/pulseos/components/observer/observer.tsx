@@ -12,17 +12,27 @@ import { SignalsStrip } from "@/components/observer/signals-strip";
 import { StrandChecklist } from "@/components/observer/strand-checklist";
 import { deriveStrandProgress, strandForProject } from "@/lib/pulse/derive";
 import type {
+  EventSource,
   HubState,
   InfraSignal,
-  ObserverSource,
+  LivenessSource,
   PulseEvent,
   PulseGraph,
 } from "@/lib/pulse/schema";
 import type { InvalidEvent } from "@/lib/pulse/validate";
 
 /** The persistent safety rail — Phase, data mode, and the no-action-surface fact. */
-function SafetyRail({ phase, source }: { phase: string; source: ObserverSource }) {
-  const liveLiveness = source === "live-liveness";
+function SafetyRail({
+  phase,
+  eventSource,
+  livenessSource,
+}: {
+  phase: string;
+  eventSource: EventSource;
+  livenessSource: LivenessSource;
+}) {
+  const liveEvents = eventSource === "local";
+  const liveLiveness = livenessSource === "live";
   return (
     <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-accent/25 bg-accent/10 px-3 py-2 text-[11px]">
       <span className="inline-flex items-center gap-1.5 font-semibold text-accent">
@@ -31,7 +41,12 @@ function SafetyRail({ phase, source }: { phase: string; source: ObserverSource }
       </span>
       <span className="text-slate-300">read-only</span>
       <span className="text-muted">·</span>
-      <span className="text-slate-300">events: fixture</span>
+      <span className="text-slate-300">
+        events:{" "}
+        <span className={liveEvents ? "text-emerald-300" : undefined}>
+          {liveEvents ? "local" : "fixture"}
+        </span>
+      </span>
       <span className="text-muted">·</span>
       <span className="text-slate-300">
         liveness:{" "}
@@ -60,14 +75,16 @@ export function Observer({
   invalid,
   graph,
   signals,
-  source,
+  eventSource,
+  livenessSource,
 }: {
   hub: HubState;
   events: PulseEvent[];
   invalid: InvalidEvent[];
   graph: PulseGraph;
   signals: InfraSignal[];
-  source: ObserverSource;
+  eventSource: EventSource;
+  livenessSource: LivenessSource;
 }) {
   const primaryTask = hub.tasks[0];
   const [selectedId, setSelectedId] = useState<string>(
@@ -89,7 +106,7 @@ export function Observer({
         </span>
       </div>
 
-      <SafetyRail phase={hub.phase} source={source} />
+      <SafetyRail phase={hub.phase} eventSource={eventSource} livenessSource={livenessSource} />
 
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="lg:col-span-2">
