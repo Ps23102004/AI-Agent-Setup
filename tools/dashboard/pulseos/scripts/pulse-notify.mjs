@@ -130,6 +130,55 @@ export function formatNotificationLine(record) {
   );
 }
 
+// ── Phase 13 transport templates — MIRRORS lib/pulse/transport.ts ────────────
+
+/** The 8 workflow message templates — mirrors TEMPLATE_KEYS in transport.ts. */
+export const TEMPLATE_KEYS = [
+  "task-started",
+  "codex-planning",
+  "claude-executing",
+  "gitnexus-analyzed",
+  "tests-passed",
+  "tests-failed",
+  "approval-needed",
+  "task-completed",
+];
+
+/** The template catalogue — mirrors NOTIFICATION_TEMPLATES in transport.ts. */
+export const NOTIFICATION_TEMPLATES = {
+  "task-started": { key: "task-started", label: "Task started", kind: "task-start", glyph: ">", headline: "Task started" },
+  "codex-planning": { key: "codex-planning", label: "Codex planning", kind: "checkpoint", glyph: "+", headline: "Codex is planning" },
+  "claude-executing": { key: "claude-executing", label: "Claude executing", kind: "checkpoint", glyph: "+", headline: "Claude is executing" },
+  "gitnexus-analyzed": { key: "gitnexus-analyzed", label: "GitNexus analyzed", kind: "checkpoint", glyph: "+", headline: "GitNexus impact analyzed" },
+  "tests-passed": { key: "tests-passed", label: "Tests passed", kind: "checkpoint", glyph: "+", headline: "Tests passed" },
+  "tests-failed": { key: "tests-failed", label: "Tests failed", kind: "blocked", glyph: "!", headline: "Tests failed" },
+  "approval-needed": { key: "approval-needed", label: "Approval needed", kind: "approval-required", glyph: "?", headline: "Approval needed" },
+  "task-completed": { key: "task-completed", label: "Task completed", kind: "completion", glyph: "#", headline: "Task completed" },
+};
+
+/** Render a template into an outbound summary — mirrors `renderTemplate`. */
+export function renderTemplate(key, ctx) {
+  const template = NOTIFICATION_TEMPLATES[key];
+  const kind = template.kind;
+  return {
+    templateKey: key,
+    kind,
+    priority: notificationPriority(kind),
+    taskId: ctx.taskId,
+    title: clip(`${template.glyph} ${template.headline}`, NOTIFICATION_TITLE_MAX),
+    body: clip(ctx.detail && ctx.detail.length > 0 ? ctx.detail : template.headline, NOTIFICATION_BODY_MAX),
+  };
+}
+
+/** Render one rendered notification as a bounded line — mirrors `formatRenderedLine`. */
+export function formatRenderedLine(rendered) {
+  const tag = rendered.priority === "attention" ? "[!]" : "[ ]";
+  return clip(
+    `${tag} ${rendered.title} — ${rendered.taskId}: ${rendered.body}`,
+    NOTIFICATION_LINE_MAX,
+  );
+}
+
 /**
  * Read and parse a JSONL event log. Read-only. Lines that do not parse are
  * skipped silently — this CLI only previews; it is not the validator.
@@ -153,13 +202,33 @@ if (resolve(process.argv[1] ?? "") === resolve(fileURLToPath(import.meta.url))) 
   if (process.argv.includes("--help") || process.argv.includes("-h")) {
     console.log(
       [
-        "pulse-notify — PulseOS Phase 9 dry-run notification command",
+        "pulse-notify — PulseOS dry-run notification command (Phase 9 + 13)",
         "",
         "  node scripts/pulse-notify.mjs        derive + print the notifications",
         "                                       PulseOS WOULD send. Sends nothing.",
+        "  node scripts/pulse-notify.mjs --templates",
+        "                                       print the 8 Phase 13 transport",
+        "                                       templates, dry-run rendered.",
         "",
-        "Phase 9 is notification-only: no real send, no inbound commands.",
+        "Notification-only: no real send, no inbound commands. Transport: dry-run.",
       ].join("\n"),
+    );
+    process.exit(0);
+  }
+
+  if (process.argv.includes("--templates")) {
+    console.log("── PulseOS transport templates (Phase 13) ────────────────────");
+    console.log("transport: mock  ·  mode: dry-run  ·  inbound: none  ·  NOTHING IS SENT");
+    console.log("");
+    for (const key of TEMPLATE_KEYS) {
+      const template = NOTIFICATION_TEMPLATES[key];
+      const rendered = renderTemplate(key, { taskId: "task-demo", detail: template.headline });
+      console.log(`  ${key.padEnd(18)} ${formatRenderedLine(rendered)}`);
+    }
+    console.log("");
+    console.log(
+      `${TEMPLATE_KEYS.length} templates, all dry-run. Live outbound send is ` +
+        "Parth-gated — Phase 13 transmits nothing.",
     );
     process.exit(0);
   }

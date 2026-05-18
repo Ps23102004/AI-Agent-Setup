@@ -13,13 +13,21 @@ import {
 } from "../lib/pulse/notify";
 import type { PulseEvent } from "../lib/pulse/schema";
 import {
+  TEMPLATE_KEYS as TS_TEMPLATE_KEYS,
+  formatRenderedLine as tsFormatRendered,
+  renderTemplate as tsRenderTemplate,
+} from "../lib/pulse/transport";
+import {
   LOCAL_LOG_PATH,
   NOTIFICATION_BODY_MAX,
   NOTIFICATION_KINDS,
   NOTIFICATION_TITLE_MAX,
+  TEMPLATE_KEYS,
   checkpointKind,
   deriveNotifications,
   formatNotificationLine,
+  formatRenderedLine,
+  renderTemplate,
 } from "./pulse-notify.mjs";
 
 /** Every line of the curated fixture, parsed (the 1 malformed line included). */
@@ -51,6 +59,26 @@ describe("pulse-notify ↔ notify.ts parity (drift fails here)", () => {
   it("formatNotificationLine renders identically", () => {
     for (const record of tsDerive(FIXTURE_EVENTS)) {
       expect(formatNotificationLine(record)).toBe(tsFormat(record));
+    }
+  });
+});
+
+describe("pulse-notify ↔ transport.ts template parity (drift fails here)", () => {
+  it("template keys match the canonical transport module", () => {
+    expect([...TEMPLATE_KEYS].sort()).toEqual([...TS_TEMPLATE_KEYS].sort());
+  });
+
+  it("renderTemplate produces an identical result for every template", () => {
+    for (const key of TS_TEMPLATE_KEYS) {
+      const ctx = { taskId: "task-demo", detail: "a detail line" };
+      expect(renderTemplate(key, ctx)).toEqual(tsRenderTemplate(key, ctx));
+    }
+  });
+
+  it("formatRenderedLine renders identically for every template", () => {
+    for (const key of TS_TEMPLATE_KEYS) {
+      const rendered = tsRenderTemplate(key, { taskId: "t", detail: "d" });
+      expect(formatRenderedLine(rendered)).toBe(tsFormatRendered(rendered));
     }
   });
 });
