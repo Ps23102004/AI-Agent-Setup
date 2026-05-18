@@ -8,9 +8,10 @@ import { DetailPanel } from "@/components/observer/detail-panel";
 import { EventFeed } from "@/components/observer/event-feed";
 import { NodeGraph } from "@/components/observer/node-graph";
 import { RailAudit } from "@/components/observer/rail-audit";
+import { SessionLedger } from "@/components/observer/session-ledger";
 import { SignalsStrip } from "@/components/observer/signals-strip";
 import { StrandChecklist } from "@/components/observer/strand-checklist";
-import { deriveStrandProgress, strandForProject } from "@/lib/pulse/derive";
+import { deriveSessionLedger, deriveStrandProgress, strandForProject } from "@/lib/pulse/derive";
 import type {
   EventSource,
   HubState,
@@ -95,6 +96,7 @@ export function Observer({
   const strand = primaryTask ? strandForProject(primaryTask.project) : null;
   const strandStates =
     strand && primaryTask ? deriveStrandProgress(strand, primaryTask.id, events) : [];
+  const ledger = deriveSessionLedger(hub, events);
 
   return (
     <div className="mx-auto max-w-7xl px-6 pt-5">
@@ -108,7 +110,9 @@ export function Observer({
 
       <SafetyRail phase={hub.phase} eventSource={eventSource} livenessSource={livenessSource} />
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      <SessionLedger entries={ledger} eventSource={eventSource} />
+
+      <div className="mt-4 grid gap-4 lg:grid-cols-3">
         <div className="lg:col-span-2">
           <NodeGraph graph={graph} selectedId={selectedId} onSelect={setSelectedId} />
         </div>
