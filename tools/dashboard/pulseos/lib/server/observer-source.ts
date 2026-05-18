@@ -18,6 +18,8 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
+import { parseActionResults } from "@/lib/pulse/action-gateway";
+import type { ActionResult } from "@/lib/pulse/actions";
 import {
   deriveApprovalQueue,
   parseApprovalLedger,
@@ -48,6 +50,12 @@ export interface ObserverPayload {
    * releases or executes work. Empty when there is no local ledger.
    */
   approvals: ApprovalIntent[];
+  /**
+   * The action-results log — `.pulseos/action-results.jsonl` (Phase 12). Each
+   * record is the outcome of one gateway run (`completed` / `rejected`).
+   * Read-only display: PulseOS shows results; the dashboard runs nothing.
+   */
+  actionResults: ActionResult[];
   /** Whether `events` came from the local runtime log or the fixture. */
   eventSource: EventSource;
   /** Whether Hub node liveness is real or from the fixture. */
@@ -68,6 +76,11 @@ function localEventLogPath(): string {
 /** The local approval ledger written by `pulse-approval` (git-ignored). */
 function approvalLedgerPath(): string {
   return join(process.cwd(), ".pulseos", "approval-ledger.jsonl");
+}
+
+/** The local action-results log written by `pulse-action` (git-ignored). */
+function actionResultsPath(): string {
+  return join(process.cwd(), ".pulseos", "action-results.jsonl");
 }
 
 /**
@@ -100,6 +113,21 @@ function readApprovalLedger(): ApprovalIntent[] {
 }
 
 /**
+ * Read the local action-results log (Phase 12), newest-first. Read-only and
+ * defensive — a missing or unreadable log yields an empty list. PulseOS never
+ * writes this log; `pulse-action` is the only writer and stays manual.
+ */
+function readActionResults(): ActionResult[] {
+  try {
+    const path = actionResultsPath();
+    if (!existsSync(path)) return [];
+    return parseActionResults(readFileSync(path, "utf8")).reverse();
+  } catch {
+    return [];
+  }
+}
+
+/**
  * Load the Observer payload: the fixture Hub plus the resolved event log
  * (local runtime log if non-empty, else the fixture). Read-only; no collectors
  * are started; no file is written.
@@ -118,6 +146,7 @@ export function loadObserverPayload(): ObserverPayload {
     eventSource: resolved.eventSource,
     signals: [],
     approvals: readApprovalLedger(),
+    actionResults: readActionResults(),
     livenessSource: "fixture",
     generatedAt: new Date().toISOString(),
   };

@@ -33,6 +33,7 @@ applied — `codex-review.md`).
 | `21-phase-10-12-boundaries.md` | Phases 10–12 spec — approval capture + controlled-action boundaries |
 | `22-phase-10-approval-capture.md` | Phase 10 — approval capture ledger (ApprovalIntent, CLI, queue panel) |
 | `23-phase-11-action-gateway-design.md` | Phase 11 — controlled action gateway design (ActionRequest/Result, allowlist registry) |
+| `24-phase-12-safe-execution-prototype.md` | Phase 12 — safe action execution prototype (gateway executor, 3 no-op demo actions) |
 | `codex-review*.md` | The real Codex CLI architecture + roadmap reviews |
 | `events/` | `pulse-event.schema.json` + `sample-feed.jsonl` fixtures |
 

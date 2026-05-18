@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { Eye, ShieldCheck } from "lucide-react";
 
+import { ActionResults } from "@/components/observer/action-results";
 import { AdvisoryFeed } from "@/components/observer/advisory-feed";
 import { ApprovalStatus } from "@/components/observer/approval-status";
 import { DetailPanel } from "@/components/observer/detail-panel";
@@ -22,6 +23,7 @@ import {
   deriveStrandProgress,
   strandForProject,
 } from "@/lib/pulse/derive";
+import type { ActionResult } from "@/lib/pulse/actions";
 import type { ApprovalIntent } from "@/lib/pulse/approvals";
 import { deriveNotifications } from "@/lib/pulse/notify";
 import type {
@@ -89,6 +91,7 @@ export function Observer({
   graph,
   signals,
   approvals,
+  actionResults,
   eventSource,
   livenessSource,
 }: {
@@ -98,6 +101,7 @@ export function Observer({
   graph: PulseGraph;
   signals: InfraSignal[];
   approvals: ApprovalIntent[];
+  actionResults: ActionResult[];
   eventSource: EventSource;
   livenessSource: LivenessSource;
 }) {
@@ -154,6 +158,10 @@ export function Observer({
 
       <div className="mt-4">
         <ApprovalStatus approvals={approvals} />
+      </div>
+
+      <div className="mt-4">
+        <ActionResults results={actionResults} />
       </div>
 
       <div className="mt-4 grid gap-4 lg:grid-cols-3">

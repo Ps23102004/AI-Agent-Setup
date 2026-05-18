@@ -10,7 +10,8 @@
     "test": "vitest run",
     "emit": "node scripts/pulse-emit.mjs",
     "notify": "node scripts/pulse-notify.mjs",
-    "approval": "node scripts/pulse-approval.mjs"
+    "approval": "node scripts/pulse-approval.mjs",
+    "action": "node scripts/pulse-action.mjs"
   },
   "dependencies": {
     "clsx": "^2.1.1",
