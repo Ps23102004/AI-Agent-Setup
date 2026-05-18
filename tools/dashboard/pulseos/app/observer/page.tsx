@@ -43,6 +43,7 @@ export default async function ObserverPage() {
     octogent,
     browserPlans,
     memorySummary,
+    demoRuns,
     eventSource,
     livenessSource,
   } = await loadObserverPayloadLive();
@@ -68,6 +69,7 @@ export default async function ObserverPage() {
         octogent={octogent}
         browserPlans={browserPlans}
         memorySummary={memorySummary}
+        demoRuns={demoRuns}
         eventSource={eventSource}
         livenessSource={livenessSource}
       />

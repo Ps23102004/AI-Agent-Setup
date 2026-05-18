@@ -12,6 +12,7 @@ import { ApprovalStatus } from "@/components/observer/approval-status";
 import { ControlledActions } from "@/components/observer/controlled-actions";
 import { CouncilRoles } from "@/components/observer/council-roles";
 import { CouncilTimeline } from "@/components/observer/council-timeline";
+import { DemoTimeline } from "@/components/observer/demo-timeline";
 import { DetailPanel } from "@/components/observer/detail-panel";
 import { EventFeed } from "@/components/observer/event-feed";
 import { MemoryLinks } from "@/components/observer/memory-links";
@@ -40,6 +41,7 @@ import type { ApprovalGrant } from "@/lib/pulse/approval-bridge";
 import type { BrowserPlan } from "@/lib/pulse/browser-plan";
 import type { CouncilRun } from "@/lib/pulse/council";
 import type { ControlledActionResult } from "@/lib/pulse/controlled-actions";
+import type { DemoRun } from "@/lib/pulse/demo";
 import type { MemorySummary } from "@/lib/pulse/memory";
 import type { ModelInvocation } from "@/lib/pulse/model-adapter";
 import type { OctogentState } from "@/lib/pulse/octogent";
@@ -129,6 +131,7 @@ export function Observer({
   octogent,
   browserPlans,
   memorySummary,
+  demoRuns,
   eventSource,
   livenessSource,
 }: {
@@ -148,6 +151,7 @@ export function Observer({
   octogent: OctogentState;
   browserPlans: BrowserPlan[];
   memorySummary: MemorySummary;
+  demoRuns: DemoRun[];
   eventSource: EventSource;
   livenessSource: LivenessSource;
 }) {
@@ -260,6 +264,10 @@ export function Observer({
 
       <div className="mt-4">
         <BrowserPlans plans={browserPlans} />
+      </div>
+
+      <div className="mt-4">
+        <DemoTimeline runs={demoRuns} />
       </div>
 
       <div className="mt-4">

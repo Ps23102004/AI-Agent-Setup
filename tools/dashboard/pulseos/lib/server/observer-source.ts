@@ -22,6 +22,7 @@ import { parseActionResults } from "@/lib/pulse/action-gateway";
 import type { ActionResult } from "@/lib/pulse/actions";
 import { parseGrantLedger, type ApprovalGrant } from "@/lib/pulse/approval-bridge";
 import { parseBrowserPlanLog, type BrowserPlan } from "@/lib/pulse/browser-plan";
+import { parseDemoLog, type DemoRun } from "@/lib/pulse/demo";
 import { parseMemoryIndex, summarizeIndex, type MemorySummary } from "@/lib/pulse/memory";
 import {
   parseControlLog,
@@ -125,6 +126,12 @@ export interface ObserverPayload {
    * the full index (the embedding vectors would bloat it). Read-only.
    */
   memorySummary: MemorySummary;
+  /**
+   * The supervised-demo log (Phase 23) — `.pulseos/demo-runs.jsonl`,
+   * newest-first. Each `DemoRun` is a 12-step end-to-end walkthrough.
+   * Read-only display.
+   */
+  demoRuns: DemoRun[];
   /** Whether `events` came from the local runtime log or the fixture. */
   eventSource: EventSource;
   /** Whether Hub node liveness is real or from the fixture. */
@@ -292,6 +299,26 @@ function readMemorySummary(): MemorySummary {
   }
 }
 
+/** The local supervised-demo log written by `pulse-demo` (git-ignored). */
+function demoRunsPath(): string {
+  return join(process.cwd(), ".pulseos", "demo-runs.jsonl");
+}
+
+/**
+ * Read the local supervised-demo log (Phase 23), newest-first. Read-only and
+ * defensive. PulseOS never writes this log; `pulse-demo` is the only writer
+ * and stays manual.
+ */
+function readDemoRuns(): DemoRun[] {
+  try {
+    const path = demoRunsPath();
+    if (!existsSync(path)) return [];
+    return parseDemoLog(readFileSync(path, "utf8")).reverse();
+  } catch {
+    return [];
+  }
+}
+
 /**
  * Read the local runtime event log if it exists. Returns its raw content, or
  * `null` when there is no log (which triggers the fixture fallback). Read-only
@@ -397,6 +424,7 @@ export function loadObserverPayload(): ObserverPayload {
     octogent: unreachableOctogent("not probed — sync payload (use loadObserverPayloadLive)"),
     browserPlans: readBrowserPlans(),
     memorySummary: readMemorySummary(),
+    demoRuns: readDemoRuns(),
     livenessSource: "fixture",
     generatedAt: new Date().toISOString(),
   };
