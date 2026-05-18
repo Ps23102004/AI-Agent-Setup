@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ai-os.local/pulseos/pulse-event.schema.json",
+  "title": "PulseOS Event",
+  "description": "One append-only event in the PulseOS event log (hub/feed.jsonl). Events are observations only — never commands. See docs/ai-os/pulseos/06-event-schema.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "seq", "ts", "type", "task_id", "rail", "summary", "severity", "payload"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^evt-[0-9TZ:.-]+-[0-9]+$",
+      "description": "Unique event id, e.g. evt-2026-05-17T10:02:00Z-3"
+    },
+    "seq": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Monotonic append order within the log"
+    },
+    "ts": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO-8601 UTC timestamp"
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "task.created",
+        "agent.started",
+        "agent.message",
+        "agent.handoff",
+        "file.touched",
+        "gitnexus.analysis",
+        "codex.plan.ready",
+        "claude.execution.started",
+        "test.started",
+        "test.failed",
+        "test.passed",
+        "human.approval.required",
+        "phone.report.sent",
+        "memory.updated",
+        "task.completed"
+      ],
+      "description": "One of the 15 PulseOS event types"
+    },
+    "task_id": {
+      "type": "string",
+      "description": "The task this event belongs to"
+    },
+    "rail": {
+      "type": "string",
+      "enum": [
+        "codex",
+        "claude",
+        "gitnexus",
+        "research",
+        "local-llm",
+        "memory",
+        "phone",
+        "dashboard",
+        "validation"
+      ],
+      "description": "The rail that emitted the event"
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 240,
+      "description": "One-line human-readable feed row text"
+    },
+    "severity": {
+      "type": "string",
+      "enum": ["info", "warn", "error"]
+    },
+    "payload": {
+      "type": "object",
+      "description": "Type-specific fields. Per-type payload shapes are documented in 06-event-schema.md; this schema validates the envelope and leaves payload open so the log stays forward-compatible."
+    }
+  },
+  "$comment": "Validation is read-only classification. An invalid event is surfaced as rejected/invalid in the feed — never silently dropped, never silently accepted, never executed."
+}

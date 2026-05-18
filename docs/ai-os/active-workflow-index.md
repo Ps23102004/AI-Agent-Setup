@@ -7,7 +7,8 @@ here, treat it as not available regardless of what older notes say.
 - **Maintained:** 2026-05-17
 - **Companion docs:** `all-phase-roadmap.md` (phasing), `agent-roster.md`
   (roles), `governance/` (safety contract), `phase-6-action-layer-design.md`
-  (the action gate — design only).
+  (the action gate — design only), `pulseos/` (the orchestration-layer /
+  dashboard design — design + schema, observation-only).
 
 ---
 
