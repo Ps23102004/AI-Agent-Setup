@@ -33,8 +33,14 @@ import {
   parseApprovalLedger,
   type ApprovalIntent,
 } from "@/lib/pulse/approvals";
-import { parseCouncilLog, validateCouncilRun, type CouncilRun } from "@/lib/pulse/council";
+import {
+  parseCouncilLog,
+  validateCouncilRun,
+  type CouncilRun,
+  type LocalModelFeedback,
+} from "@/lib/pulse/council";
 import { mergeLiveness } from "@/lib/pulse/derive";
+import { parseFeedbackLog, summarizeFeedback, type FeedbackSummary } from "@/lib/pulse/feedback";
 import { parseInvocationLog, type ModelInvocation } from "@/lib/pulse/model-adapter";
 import { unreachableOctogent, type OctogentState } from "@/lib/pulse/octogent";
 import { parsePhoneSendLog, type PhoneSendRecord } from "@/lib/pulse/phone-dispatch";
@@ -84,6 +90,16 @@ export interface ObserverPayload {
    * display: PulseOS shows invocations; the dashboard calls no model.
    */
   modelInvocations: ModelInvocation[];
+  /**
+   * The council feedback log (Phase 24) — `.pulseos/feedback-log.jsonl`,
+   * newest-first. Each `LocalModelFeedback` is hardened, append-only advisory
+   * evidence of what a weak local model got wrong on a council run. Read-only
+   * display: feedback cannot retry, dispatch, approve, or act — `retryRecommended`
+   * is a note, and nothing in PulseOS acts on it.
+   */
+  feedback: LocalModelFeedback[];
+  /** Counts of the council feedback log — per rail, per weakness, retry tally. */
+  feedbackSummary: FeedbackSummary;
   /**
    * The outbound phone-send log (Phase 17) — `.pulseos/phone-sends.jsonl`,
    * newest-first. Each `PhoneSendRecord` is an append-only dry-run audit entry
@@ -184,6 +200,28 @@ function readModelInvocations(): ModelInvocation[] {
     const path = modelInvocationsPath();
     if (!existsSync(path)) return [];
     return parseInvocationLog(readFileSync(path, "utf8")).reverse();
+  } catch {
+    return [];
+  }
+}
+
+/** The local council feedback log written by `pulse-council-run feedback` (git-ignored). */
+function feedbackLogPath(): string {
+  return join(process.cwd(), ".pulseos", "feedback-log.jsonl");
+}
+
+/**
+ * Read the local council feedback log (Phase 24), newest-first. Read-only and
+ * defensive — a missing or unreadable log yields an empty list. PulseOS never
+ * writes this log; `pulse-council-run feedback` is the only writer and stays
+ * manual. The parser drops any record failing the forbidden-key or secrets
+ * guard.
+ */
+function readFeedback(): LocalModelFeedback[] {
+  try {
+    const path = feedbackLogPath();
+    if (!existsSync(path)) return [];
+    return parseFeedbackLog(readFileSync(path, "utf8")).reverse();
   } catch {
     return [];
   }
@@ -406,6 +444,7 @@ export function loadObserverPayload(): ObserverPayload {
   const fixtureEvents = readFileSync(join(dir, "events.jsonl"), "utf8");
 
   const resolved = resolveEventLog(readLocalEventLog(), fixtureEvents);
+  const feedback = readFeedback();
 
   return {
     hub,
@@ -417,6 +456,8 @@ export function loadObserverPayload(): ObserverPayload {
     actionResults: readActionResults(),
     councilRuns: readCouncilRuns(),
     modelInvocations: readModelInvocations(),
+    feedback,
+    feedbackSummary: summarizeFeedback(feedback),
     phoneSends: readPhoneSends(),
     approvalGrants: readApprovalGrants(),
     controlResults: readControlResults(),

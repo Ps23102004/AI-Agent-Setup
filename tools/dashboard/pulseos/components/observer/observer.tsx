@@ -15,6 +15,7 @@ import { CouncilTimeline } from "@/components/observer/council-timeline";
 import { DemoTimeline } from "@/components/observer/demo-timeline";
 import { DetailPanel } from "@/components/observer/detail-panel";
 import { EventFeed } from "@/components/observer/event-feed";
+import { FeedbackPanel } from "@/components/observer/feedback-panel";
 import { MemoryLinks } from "@/components/observer/memory-links";
 import { MemoryPanel } from "@/components/observer/memory-panel";
 import { ModelRuns } from "@/components/observer/model-runs";
@@ -39,9 +40,10 @@ import type { ActionResult } from "@/lib/pulse/actions";
 import type { ApprovalIntent } from "@/lib/pulse/approvals";
 import type { ApprovalGrant } from "@/lib/pulse/approval-bridge";
 import type { BrowserPlan } from "@/lib/pulse/browser-plan";
-import type { CouncilRun } from "@/lib/pulse/council";
+import type { CouncilRun, LocalModelFeedback } from "@/lib/pulse/council";
 import type { ControlledActionResult } from "@/lib/pulse/controlled-actions";
 import type { DemoRun } from "@/lib/pulse/demo";
+import type { FeedbackSummary } from "@/lib/pulse/feedback";
 import type { MemorySummary } from "@/lib/pulse/memory";
 import type { ModelInvocation } from "@/lib/pulse/model-adapter";
 import type { OctogentState } from "@/lib/pulse/octogent";
@@ -124,6 +126,8 @@ export function Observer({
   actionResults,
   councilRuns,
   modelInvocations,
+  feedback,
+  feedbackSummary,
   phoneSends,
   approvalGrants,
   controlResults,
@@ -144,6 +148,8 @@ export function Observer({
   actionResults: ActionResult[];
   councilRuns: CouncilRun[];
   modelInvocations: ModelInvocation[];
+  feedback: LocalModelFeedback[];
+  feedbackSummary: FeedbackSummary;
   phoneSends: PhoneSendRecord[];
   approvalGrants: ApprovalGrant[];
   controlResults: ControlledActionResult[];
@@ -248,6 +254,10 @@ export function Observer({
 
       <div className="mt-4">
         <ModelRuns invocations={modelInvocations} />
+      </div>
+
+      <div className="mt-4">
+        <FeedbackPanel feedback={feedback} summary={feedbackSummary} />
       </div>
 
       <div className="mt-4">

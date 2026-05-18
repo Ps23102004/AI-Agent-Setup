@@ -36,6 +36,8 @@ export default async function ObserverPage() {
     actionResults,
     councilRuns,
     modelInvocations,
+    feedback,
+    feedbackSummary,
     phoneSends,
     approvalGrants,
     controlResults,
@@ -62,6 +64,8 @@ export default async function ObserverPage() {
         actionResults={actionResults}
         councilRuns={councilRuns}
         modelInvocations={modelInvocations}
+        feedback={feedback}
+        feedbackSummary={feedbackSummary}
         phoneSends={phoneSends}
         approvalGrants={approvalGrants}
         controlResults={controlResults}

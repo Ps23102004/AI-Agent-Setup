@@ -38,6 +38,7 @@ export const MEMORY_INDEX_PATH = join(MEMORY_DIR, "memory-index.jsonl");
 const PULSEOS_DOCS_DIR = resolve(HERE, "..", "..", "..", "..", "docs", "ai-os", "pulseos");
 const COUNCIL_LOG_PATH = join(MEMORY_DIR, "council-log.jsonl");
 const MODEL_LOG_PATH = join(MEMORY_DIR, "model-invocations.jsonl");
+const FEEDBACK_LOG_PATH = join(MEMORY_DIR, "feedback-log.jsonl");
 const OLLAMA_BASE = process.env.OLLAMA_BASE_URL ?? "http://localhost:11434";
 const EMBED_MODEL = "nomic-embed-text";
 const EMBED_TIMEOUT_MS = 20_000;
@@ -302,6 +303,39 @@ function gatherFeedback() {
   return out;
 }
 
+/**
+ * Gather council feedback-loop items from the Phase 24 feedback log — the
+ * hardened `LocalModelFeedback` records of what a weak local model got wrong on
+ * a council run. Lenient: a line that does not parse, or lacks the expected
+ * shape, is skipped. The `index` command's secrets guard screens every chunk
+ * before it is embedded, so a secret can never enter the index from here.
+ */
+function gatherCouncilFeedback() {
+  const out = [];
+  if (!existsSync(FEEDBACK_LOG_PATH)) return out;
+  for (const line of readFileSync(FEEDBACK_LOG_PATH, "utf8").split(/\r?\n/)) {
+    if (line.trim().length === 0) continue;
+    let fb;
+    try {
+      fb = JSON.parse(line);
+    } catch {
+      continue;
+    }
+    if (!fb || typeof fb.id !== "string" || typeof fb.runId !== "string") continue;
+    const weaknesses = Array.isArray(fb.weaknesses) ? fb.weaknesses.join(", ") : "";
+    out.push({
+      source: "feedback",
+      title: `Council feedback — ${fb.rail} on ${fb.taskKind} (${weaknesses})`,
+      text:
+        `${fb.rail} on a ${fb.taskKind} council run (${fb.runId}) — weaknesses: ${weaknesses}. ` +
+        `Issue: ${fb.detail} Better pattern: ${fb.betterPattern || "(none recorded)"}. ` +
+        `Retry recommended: ${fb.retryRecommended ? "yes" : "no"} (advisory). Reviewer: ${fb.reviewer}.`,
+      ref: `feedback-log.jsonl#${fb.id}`,
+    });
+  }
+  return out;
+}
+
 // ── CLI ─────────────────────────────────────────────────────────────────────
 
 function parseFlags(argv) {
@@ -329,7 +363,7 @@ async function main() {
         "  search --query <text> [--top 5] search the index (cited results)",
         "  status                          index stats",
         "",
-        "Repo-local sources only — pulseos docs, council runs, model feedback.",
+        "Repo-local sources only — pulseos docs, council runs, model + council feedback.",
         "Embeddings: local nomic-embed-text. No vault dump, no secrets indexed.",
       ].join("\n"),
     );
@@ -338,7 +372,12 @@ async function main() {
 
   if (cmd === "index") {
     const noEmbed = flags["no-embed"] === "true" || flags["no-embed"] === true;
-    const raw = [...gatherDocs(), ...gatherCouncil(), ...gatherFeedback()];
+    const raw = [
+      ...gatherDocs(),
+      ...gatherCouncil(),
+      ...gatherFeedback(),
+      ...gatherCouncilFeedback(),
+    ];
     const kept = raw.filter((r) => !looksLikeSecret(r.text));
     const skipped = raw.length - kept.length;
     console.log(`gathered ${raw.length} chunk(s); ${skipped} excluded by the secrets guard`);
