@@ -15,6 +15,7 @@ import { CouncilTimeline } from "@/components/observer/council-timeline";
 import { DetailPanel } from "@/components/observer/detail-panel";
 import { EventFeed } from "@/components/observer/event-feed";
 import { MemoryLinks } from "@/components/observer/memory-links";
+import { MemoryPanel } from "@/components/observer/memory-panel";
 import { ModelRuns } from "@/components/observer/model-runs";
 import { NeuralRails } from "@/components/observer/neural-rails";
 import { NodeGraph } from "@/components/observer/node-graph";
@@ -39,6 +40,7 @@ import type { ApprovalGrant } from "@/lib/pulse/approval-bridge";
 import type { BrowserPlan } from "@/lib/pulse/browser-plan";
 import type { CouncilRun } from "@/lib/pulse/council";
 import type { ControlledActionResult } from "@/lib/pulse/controlled-actions";
+import type { MemorySummary } from "@/lib/pulse/memory";
 import type { ModelInvocation } from "@/lib/pulse/model-adapter";
 import type { OctogentState } from "@/lib/pulse/octogent";
 import { deriveNotifications } from "@/lib/pulse/notify";
@@ -126,6 +128,7 @@ export function Observer({
   killSwitchEngaged,
   octogent,
   browserPlans,
+  memorySummary,
   eventSource,
   livenessSource,
 }: {
@@ -144,6 +147,7 @@ export function Observer({
   killSwitchEngaged: boolean;
   octogent: OctogentState;
   browserPlans: BrowserPlan[];
+  memorySummary: MemorySummary;
   eventSource: EventSource;
   livenessSource: LivenessSource;
 }) {
@@ -204,6 +208,10 @@ export function Observer({
 
       <div className="mt-4">
         <OctogentPanel octogent={octogent} />
+      </div>
+
+      <div className="mt-4">
+        <MemoryPanel summary={memorySummary} />
       </div>
 
       <div className="mt-4">

@@ -22,6 +22,7 @@ import { parseActionResults } from "@/lib/pulse/action-gateway";
 import type { ActionResult } from "@/lib/pulse/actions";
 import { parseGrantLedger, type ApprovalGrant } from "@/lib/pulse/approval-bridge";
 import { parseBrowserPlanLog, type BrowserPlan } from "@/lib/pulse/browser-plan";
+import { parseMemoryIndex, summarizeIndex, type MemorySummary } from "@/lib/pulse/memory";
 import {
   parseControlLog,
   type ControlledActionResult,
@@ -118,6 +119,12 @@ export interface ObserverPayload {
    * Read-only display: PulseOS plans; it never opens a browser.
    */
   browserPlans: BrowserPlan[];
+  /**
+   * The memory-index summary (Phase 22) — counts of indexed chunks per source
+   * and how many carry an embedding. Only the SUMMARY is in the payload, never
+   * the full index (the embedding vectors would bloat it). Read-only.
+   */
+  memorySummary: MemorySummary;
   /** Whether `events` came from the local runtime log or the fixture. */
   eventSource: EventSource;
   /** Whether Hub node liveness is real or from the fixture. */
@@ -265,6 +272,26 @@ function readBrowserPlans(): BrowserPlan[] {
   }
 }
 
+/** The local memory index written by `pulse-memory` (git-ignored). */
+function memoryIndexPath(): string {
+  return join(process.cwd(), ".pulseos", "memory-index.jsonl");
+}
+
+/**
+ * Read the local memory index (Phase 22) and return only its SUMMARY — the
+ * per-source counts. The full index (with embedding vectors) is never put in
+ * the payload. Read-only and defensive — a missing index yields zero counts.
+ */
+function readMemorySummary(): MemorySummary {
+  try {
+    const path = memoryIndexPath();
+    if (!existsSync(path)) return { total: 0, doc: 0, council: 0, feedback: 0, embedded: 0 };
+    return summarizeIndex(parseMemoryIndex(readFileSync(path, "utf8")));
+  } catch {
+    return { total: 0, doc: 0, council: 0, feedback: 0, embedded: 0 };
+  }
+}
+
 /**
  * Read the local runtime event log if it exists. Returns its raw content, or
  * `null` when there is no log (which triggers the fixture fallback). Read-only
@@ -369,6 +396,7 @@ export function loadObserverPayload(): ObserverPayload {
     killSwitchEngaged: readKillSwitch(),
     octogent: unreachableOctogent("not probed — sync payload (use loadObserverPayloadLive)"),
     browserPlans: readBrowserPlans(),
+    memorySummary: readMemorySummary(),
     livenessSource: "fixture",
     generatedAt: new Date().toISOString(),
   };
