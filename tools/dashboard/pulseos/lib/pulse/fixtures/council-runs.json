@@ -1,0 +1,113 @@
+[
+  {
+    "id": "council-fx-1",
+    "taskId": "task-pulseos-13",
+    "kind": "coding",
+    "title": "Add the Phase 13 notification transport layer",
+    "requestedAt": "2026-05-18T09:10:00Z",
+    "status": "finalized",
+    "turns": [
+      {
+        "rail": "qwen",
+        "role": "Draft the coding solution",
+        "stage": "draft",
+        "outputSummary": "drafted a NotificationTransport interface with a deliver() and a send() method",
+        "verdict": "improved",
+        "reviewedBy": "claude",
+        "notes": "removed the send() method — the transport must be dry-run only by construction"
+      },
+      {
+        "rail": "claude",
+        "role": "Execute the verified change",
+        "stage": "execute",
+        "outputSummary": "implemented transport.ts with TransportMode = dry-run only and 8 templates",
+        "verdict": "accepted",
+        "reviewedBy": "codex",
+        "notes": "structurally enforces no-send; tests assert live mode is unconstructable"
+      },
+      {
+        "rail": "codex",
+        "role": "Final review",
+        "stage": "review",
+        "outputSummary": "reviewed the diff against the notification-only boundary",
+        "verdict": "accepted",
+        "reviewedBy": "codex",
+        "notes": "approve-with-conditions — dry-run visibility only"
+      }
+    ],
+    "codexVerdict": "approved",
+    "finalDecision": "Phase 13 transport merged — dry-run only, no real send, no inbound path",
+    "feedbackNotes": "qwen drafted a send() method — it must be primed with the no-send structural rule"
+  },
+  {
+    "id": "council-fx-2",
+    "taskId": "task-pulseos-debug-1",
+    "kind": "debugging",
+    "title": "Trace why the council timeline mis-orders reviewed events",
+    "requestedAt": "2026-05-18T11:25:00Z",
+    "status": "in-progress",
+    "turns": [
+      {
+        "rail": "deepseek",
+        "role": "Critique the failure and reasoning",
+        "stage": "analysis",
+        "outputSummary": "suggested the seq counter was reset between turns",
+        "verdict": "rejected",
+        "reviewedBy": "claude",
+        "notes": "hallucinated a reset — seq is a single monotonic counter; root cause is elsewhere"
+      },
+      {
+        "rail": "claude",
+        "role": "Apply the fix",
+        "stage": "execute",
+        "outputSummary": "investigating the reviewed-event guard condition",
+        "verdict": "pending",
+        "reviewedBy": null,
+        "notes": ""
+      }
+    ],
+    "codexVerdict": "pending",
+    "finalDecision": "",
+    "feedbackNotes": "deepseek hallucinated a counter reset that does not exist in the code"
+  },
+  {
+    "id": "council-fx-3",
+    "taskId": "task-pulseos-14",
+    "kind": "repo",
+    "title": "Assess blast radius before wiring the council timeline into the Observer",
+    "requestedAt": "2026-05-18T12:05:00Z",
+    "status": "finalized",
+    "turns": [
+      {
+        "rail": "gitnexus",
+        "role": "Repo graph and impact analysis",
+        "stage": "analysis",
+        "outputSummary": "Observer + loadObserverPayload impact is LOW — additive props only",
+        "verdict": "accepted",
+        "reviewedBy": "claude",
+        "notes": "confirmed against the GitNexus index"
+      },
+      {
+        "rail": "claude",
+        "role": "Execute the change",
+        "stage": "execute",
+        "outputSummary": "added councilRuns to the Observer payload and a read-only timeline panel",
+        "verdict": "accepted",
+        "reviewedBy": "codex",
+        "notes": "additive, read-only — no new write path"
+      },
+      {
+        "rail": "codex",
+        "role": "Final review",
+        "stage": "review",
+        "outputSummary": "reviewed the Observer wiring",
+        "verdict": "accepted",
+        "reviewedBy": "codex",
+        "notes": "approved — council records stay display-only, no executor reachable"
+      }
+    ],
+    "codexVerdict": "approved",
+    "finalDecision": "Council timeline wired into the Observer — read-only display, no dispatch",
+    "feedbackNotes": ""
+  }
+]

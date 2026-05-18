@@ -25,6 +25,7 @@ import {
   parseApprovalLedger,
   type ApprovalIntent,
 } from "@/lib/pulse/approvals";
+import { parseCouncilLog, validateCouncilRun, type CouncilRun } from "@/lib/pulse/council";
 import { mergeLiveness } from "@/lib/pulse/derive";
 import type {
   EventSource,
@@ -56,6 +57,14 @@ export interface ObserverPayload {
    * Read-only display: PulseOS shows results; the dashboard runs nothing.
    */
   actionResults: ActionResult[];
+  /**
+   * The recorded AI Council runs (Phase 14) — the local
+   * `.pulseos/council-log.jsonl` when present, else the curated fixture. Each
+   * `CouncilRun` is an append-only observability record: it describes a
+   * multi-model deliberation; PulseOS never calls a model and never routes
+   * work. Read-only display only.
+   */
+  councilRuns: CouncilRun[];
   /** Whether `events` came from the local runtime log or the fixture. */
   eventSource: EventSource;
   /** Whether Hub node liveness is real or from the fixture. */
@@ -81,6 +90,16 @@ function approvalLedgerPath(): string {
 /** The local action-results log written by `pulse-action` (git-ignored). */
 function actionResultsPath(): string {
   return join(process.cwd(), ".pulseos", "action-results.jsonl");
+}
+
+/** The local council-run log written by `pulse-council` (git-ignored). */
+function councilLogPath(): string {
+  return join(process.cwd(), ".pulseos", "council-log.jsonl");
+}
+
+/** The curated council-run fixture — the fallback when there is no local log. */
+function councilFixturePath(): string {
+  return join(fixturesDir(), "council-runs.json");
 }
 
 /**
@@ -128,6 +147,38 @@ function readActionResults(): ActionResult[] {
 }
 
 /**
+ * Read the recorded AI Council runs (Phase 14): the local
+ * `.pulseos/council-log.jsonl` when it has at least one valid run, else the
+ * curated `council-runs.json` fixture. Read-only and defensive — any read
+ * failure falls through to the fixture, and an unreadable fixture yields an
+ * empty list. PulseOS never writes this log; `pulse-council` is the only
+ * writer and stays manual.
+ */
+function readCouncilRuns(): CouncilRun[] {
+  try {
+    const local = councilLogPath();
+    if (existsSync(local)) {
+      const runs = parseCouncilLog(readFileSync(local, "utf8"));
+      if (runs.length > 0) return runs;
+    }
+  } catch {
+    /* fall through to the fixture */
+  }
+  try {
+    const raw = JSON.parse(readFileSync(councilFixturePath(), "utf8")) as unknown;
+    if (!Array.isArray(raw)) return [];
+    const runs: CouncilRun[] = [];
+    for (const entry of raw) {
+      const validation = validateCouncilRun(entry);
+      if (validation.valid) runs.push(validation.run);
+    }
+    return runs;
+  } catch {
+    return [];
+  }
+}
+
+/**
  * Load the Observer payload: the fixture Hub plus the resolved event log
  * (local runtime log if non-empty, else the fixture). Read-only; no collectors
  * are started; no file is written.
@@ -147,6 +198,7 @@ export function loadObserverPayload(): ObserverPayload {
     signals: [],
     approvals: readApprovalLedger(),
     actionResults: readActionResults(),
+    councilRuns: readCouncilRuns(),
     livenessSource: "fixture",
     generatedAt: new Date().toISOString(),
   };

@@ -11,7 +11,8 @@
     "emit": "node scripts/pulse-emit.mjs",
     "notify": "node scripts/pulse-notify.mjs",
     "approval": "node scripts/pulse-approval.mjs",
-    "action": "node scripts/pulse-action.mjs"
+    "action": "node scripts/pulse-action.mjs",
+    "council": "node scripts/pulse-council.mjs"
   },
   "dependencies": {
     "clsx": "^2.1.1",

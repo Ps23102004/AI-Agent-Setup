@@ -7,11 +7,13 @@ import { Eye, ShieldCheck } from "lucide-react";
 import { ActionResults } from "@/components/observer/action-results";
 import { AdvisoryFeed } from "@/components/observer/advisory-feed";
 import { ApprovalStatus } from "@/components/observer/approval-status";
+import { CouncilTimeline } from "@/components/observer/council-timeline";
 import { DetailPanel } from "@/components/observer/detail-panel";
 import { EventFeed } from "@/components/observer/event-feed";
 import { MemoryLinks } from "@/components/observer/memory-links";
 import { NodeGraph } from "@/components/observer/node-graph";
 import { NotificationReadiness } from "@/components/observer/notification-readiness";
+import { NotificationTransport } from "@/components/observer/notification-transport";
 import { RailAudit } from "@/components/observer/rail-audit";
 import { SessionLedger } from "@/components/observer/session-ledger";
 import { SignalsStrip } from "@/components/observer/signals-strip";
@@ -25,6 +27,7 @@ import {
 } from "@/lib/pulse/derive";
 import type { ActionResult } from "@/lib/pulse/actions";
 import type { ApprovalIntent } from "@/lib/pulse/approvals";
+import type { CouncilRun } from "@/lib/pulse/council";
 import { deriveNotifications } from "@/lib/pulse/notify";
 import type {
   EventSource,
@@ -92,6 +95,7 @@ export function Observer({
   signals,
   approvals,
   actionResults,
+  councilRuns,
   eventSource,
   livenessSource,
 }: {
@@ -102,6 +106,7 @@ export function Observer({
   signals: InfraSignal[];
   approvals: ApprovalIntent[];
   actionResults: ActionResult[];
+  councilRuns: CouncilRun[];
   eventSource: EventSource;
   livenessSource: LivenessSource;
 }) {
@@ -154,6 +159,14 @@ export function Observer({
 
       <div className="mt-4">
         <NotificationReadiness notifications={notifications} />
+      </div>
+
+      <div className="mt-4">
+        <NotificationTransport />
+      </div>
+
+      <div className="mt-4">
+        <CouncilTimeline runs={councilRuns} />
       </div>
 
       <div className="mt-4">
