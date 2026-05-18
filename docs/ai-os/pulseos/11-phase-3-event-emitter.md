@@ -6,8 +6,9 @@ workflow *emit* `PulseEvent`s as it works. This is the plan only.
 - **Builds on:** Phase 1 (Observer) + Phase 2 (real liveness + signals).
 - **Reviewed:** real Codex CLI — verdict **MODIFY**; the 5 required changes are
   applied here (`codex-review-phase-3.md`).
-- **Status:** §2 exception **SIGNED 2026-05-18**. **Slice 1 (the emitter) is
-  implemented**; Slices 2–3 (ingestion, protocol) await an explicit go-ahead.
+- **Status:** **Phase 3 COMPLETE — 2026-05-18.** §2 exception signed; Slices
+  1–3 (emitter · Observer ingestion · emission protocol + proof event) all
+  implemented, tested, and committed (`9f1d3e3`, `713bf86`, + Slice 3).
 - **Date:** 2026-05-18.
 
 ## 1. The gap
@@ -131,11 +132,13 @@ implementation.
    `scripts/pulse-emit.test.ts` (12) cover vocabulary parity, malformed
    rejection, non-imperative rejection, single-line append, cap, and path
    confinement. No dashboard ingestion in this slice.
-2. **Ingestion** — *next, on go-ahead.* `PulseObserverSource` reads
-   `.pulseos/events.jsonl` with fixture fallback; the Observer renders real
-   events.
-3. **Protocol + proof** — the emission-protocol doc; optionally one real
-   session emits its own events end-to-end.
+2. **Ingestion — DONE** (`713bf86`). `resolveEventLog` + `PulseObserverSource`
+   read `.pulseos/events.jsonl` with fixture fallback; the Observer renders
+   real events; `eventSource` distinguishes local vs fixture. +6 tests.
+3. **Protocol + proof — DONE.** `12-emission-protocol.md`; proof event
+   `evt-2026-05-18T04:29:21Z-1` (`task.completed`) emitted via `pulse-emit`
+   and verified end-to-end — `/api/observer` returned it as `eventSource:
+   local`, `/observer` rendered it in the Live feed.
 
 ## 9. Open decisions for Parth — resolved
 
