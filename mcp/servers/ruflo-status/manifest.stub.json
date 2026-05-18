@@ -1,0 +1,22 @@
+{
+  "$comment": "PLANNING STUB ONLY — not a loadable MCP manifest. Phase 2A skeleton.",
+  "name": "ruflo-status",
+  "status": "planned",
+  "runnable": false,
+  "implementation": "deferred",
+  "capabilityClass": "skeleton",
+  "firstRealPhase": "2D/8",
+  "description": "Read-only MCP bridge to RuFlo on-disk telemetry — daemon state, task records, worker status.",
+  "tools": [],
+  "plannedTools": [
+    { "name": "ruflo-status.daemon", "kind": "read-only", "description": "RuFlo daemon running state." },
+    { "name": "ruflo-status.tasks", "kind": "read-only", "description": "Task-record counts by status." },
+    { "name": "ruflo-status.agents", "kind": "read-only", "description": "Swarm agent-record counts." }
+  ],
+  "safety": {
+    "mutation": false,
+    "network": "localhost-only",
+    "secretsAccess": false,
+    "notes": "Read-only file telemetry. Cannot spawn workers. Governed execution is Phase 8, gated behind Phase 6."
+  }
+}

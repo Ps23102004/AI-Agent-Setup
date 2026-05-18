@@ -1,0 +1,22 @@
+{
+  "$comment": "PLANNING STUB ONLY — not a loadable MCP manifest. Phase 2A skeleton.",
+  "name": "openclaw-status",
+  "status": "planned",
+  "runnable": false,
+  "implementation": "deferred",
+  "capabilityClass": "skeleton",
+  "firstRealPhase": "2D/10",
+  "description": "Read-only MCP bridge to the OpenClaw gateway — channel inventory and gateway/session status.",
+  "tools": [],
+  "plannedTools": [
+    { "name": "openclaw-status.gateway", "kind": "read-only", "description": "Gateway connection state + version." },
+    { "name": "openclaw-status.channels", "kind": "read-only", "description": "Channel inventory + running state." },
+    { "name": "openclaw-status.sessions", "kind": "read-only", "description": "Active session counts." }
+  ],
+  "safety": {
+    "mutation": false,
+    "network": "localhost-only",
+    "secretsAccess": false,
+    "notes": "Read-only status only — no messaging, no outbound IO. External IO is Phase 10, gated behind Phase 6. Gateway token never logged or exposed."
+  }
+}

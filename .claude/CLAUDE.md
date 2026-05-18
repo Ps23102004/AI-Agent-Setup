@@ -155,11 +155,42 @@ Skip the log only for trivial one-liners (typos, formatting).
 ## Layout
 
 ```
-~/AI-Agent-Setup/.claude/
-├── CLAUDE.md          ← this file
-├── skills/            ← reusable skill prompts
-├── hooks/             ← settings.json hook scripts (added per-need)
-├── subagents/         ← role-specific subagent definitions
-├── plugins/           ← future plugins
-└── workflows/         ← multi-step workflow templates
+~/AI-Agent-Setup/
+├── .claude/
+│   ├── CLAUDE.md       ← this file
+│   ├── agents/         ← native Claude Code subagents (Phase 2A — read-only)
+│   ├── skills/         ← reusable skills (flat legacy files + SKILL.md dirs)
+│   ├── commands/       ← slash-command prompt templates
+│   ├── hooks/          ← hook example templates (inert — not registered)
+│   ├── subagents/      ← legacy AI Council role docs (untouched)
+│   ├── plugins/        ← future plugins
+│   └── workflows/      ← multi-step workflow templates
+├── mcp/                ← MCP tool-bridge skeletons (Phase 2A — docs only)
+└── docs/ai-os/         ← AI OS architecture + all-phase roadmap docs
 ```
+
+---
+
+## Agent Development Kit (Phase 2A)
+
+Phase 2A added an **inert Agent Development Kit foundation** — repo structure,
+safe templates, and documentation only. Nothing in it executes automatically.
+
+- **`.claude/agents/`** — native Claude Code subagents. Phase 2A agents declare
+  **minimal read-only tools** (`Read, Grep, Glob`). They observe and plan; they
+  do not edit or run anything. Execution capability is gated to later phases.
+- **`.claude/subagents/`** — legacy AI Council role documents. **Left untouched.**
+  Reconciliation with `agents/` is a future task — see `.claude/agents/README.md`.
+- **`.claude/skills/<name>/SKILL.md`** — native protocol skills, alongside the
+  existing flat legacy skill files.
+- **`.claude/commands/`** — slash-command prompt templates (read-only unless a
+  command explicitly logs).
+- **`.claude/hooks/`** — `*.example.sh` templates only. They are **inert**: not
+  executable, not registered in any `settings.json`, never auto-run.
+- **`mcp/`** — MCP server **skeletons** — `README.md` + `manifest.stub.json`
+  (`runnable: false`) only. No runnable server code in Phase 2A.
+- **`docs/ai-os/`** — the all-phase AI OS roadmap and architecture docs.
+
+The full phased plan (Phase 2A → production hardening), reviewed by Codex, lives
+in `docs/ai-os/all-phase-roadmap.md`. Action / control / autonomy capabilities
+remain **planned but deferred** behind the Phase 6 Action-Layer Safety Model.

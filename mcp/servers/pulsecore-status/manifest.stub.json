@@ -1,0 +1,21 @@
+{
+  "$comment": "PLANNING STUB ONLY — not a loadable MCP manifest. Phase 2A skeleton.",
+  "name": "pulsecore-status",
+  "status": "planned",
+  "runnable": false,
+  "implementation": "deferred",
+  "capabilityClass": "skeleton",
+  "firstRealPhase": "2D",
+  "description": "Read-only MCP bridge to PulseCore — live orchestration graph and node status.",
+  "tools": [],
+  "plannedTools": [
+    { "name": "pulsecore-status.graph", "kind": "read-only", "description": "Current orchestration graph (nodes + edges)." },
+    { "name": "pulsecore-status.node", "kind": "read-only", "description": "Status detail for one node." }
+  ],
+  "safety": {
+    "mutation": false,
+    "network": "localhost-only",
+    "secretsAccess": false,
+    "notes": "Read-only. PulseCore stays read-only — no actions exposed. Gated behind roadmap Phase 2D."
+  }
+}

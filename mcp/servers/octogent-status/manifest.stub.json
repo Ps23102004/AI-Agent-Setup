@@ -1,0 +1,22 @@
+{
+  "$comment": "PLANNING STUB ONLY — not a loadable MCP manifest. Phase 2A skeleton.",
+  "name": "octogent-status",
+  "status": "planned",
+  "runnable": false,
+  "implementation": "deferred",
+  "capabilityClass": "skeleton",
+  "firstRealPhase": "2D/9",
+  "description": "Read-only MCP bridge to Octogent — specialist-layer health, specialist inventory, API status.",
+  "tools": [],
+  "plannedTools": [
+    { "name": "octogent-status.api", "kind": "read-only", "description": "Octogent API reachability on :8787." },
+    { "name": "octogent-status.terminals", "kind": "read-only", "description": "Terminal counts by state." },
+    { "name": "octogent-status.tentacles", "kind": "read-only", "description": "Tentacle (job-container) counts." }
+  ],
+  "safety": {
+    "mutation": false,
+    "network": "localhost-only",
+    "secretsAccess": false,
+    "notes": "Read-only status only. No terminal creation, no specialist sessions, no auto-start. Execution is Phase 9, gated behind Phase 6."
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "$comment": "PLANNING STUB ONLY — not a loadable MCP manifest. Phase 2A skeleton.",
+  "name": "local-llm-router",
+  "status": "planned",
+  "runnable": false,
+  "implementation": "deferred",
+  "capabilityClass": "skeleton",
+  "firstRealPhase": "2D/4",
+  "description": "MCP bridge to the local Ollama stack — model inventory (Phase 2D), then risk-routed advisory delegation (Phase 4).",
+  "tools": [],
+  "plannedTools": [
+    { "name": "local-llm-router.models", "kind": "read-only", "description": "List installed Ollama models." },
+    { "name": "local-llm-router.route", "kind": "advisory", "description": "Phase 4 — route a bounded advisory task; output is review-pending, never applied." }
+  ],
+  "safety": {
+    "mutation": false,
+    "network": "localhost-only",
+    "secretsAccess": false,
+    "notes": "Phase 2D read-only inventory only. Delegation is Phase 4 — advisory, reviewed, no tool authority for local models."
+  }
+}

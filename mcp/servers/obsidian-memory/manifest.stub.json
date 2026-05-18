@@ -1,0 +1,23 @@
+{
+  "$comment": "PLANNING STUB ONLY — not a loadable MCP manifest. Phase 2A skeleton.",
+  "name": "obsidian-memory",
+  "status": "planned",
+  "runnable": false,
+  "implementation": "deferred",
+  "capabilityClass": "skeleton",
+  "firstRealPhase": "2D/3",
+  "description": "Read-only MCP bridge to the Obsidian vault — targeted note search and metadata, with citations.",
+  "tools": [],
+  "plannedTools": [
+    { "name": "obsidian-memory.search", "kind": "read-only", "description": "Targeted note search; returns cited snippets to the agent." },
+    { "name": "obsidian-memory.recent", "kind": "read-only", "description": "Recently modified notes (metadata only)." },
+    { "name": "obsidian-memory.metadata", "kind": "read-only", "description": "Vault note counts and freshness." }
+  ],
+  "safety": {
+    "mutation": false,
+    "network": "localhost-only",
+    "secretsAccess": false,
+    "browserExposure": "metadata-only — never raw note contents",
+    "notes": "Read-only. No vault writes. No note contents to a browser. Gated behind roadmap Phase 2D/3."
+  }
+}

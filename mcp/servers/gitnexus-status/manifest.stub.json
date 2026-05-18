@@ -1,0 +1,23 @@
+{
+  "$comment": "PLANNING STUB ONLY — not a loadable MCP manifest. Phase 2A skeleton.",
+  "name": "gitnexus-status",
+  "status": "planned",
+  "runnable": false,
+  "implementation": "deferred",
+  "capabilityClass": "skeleton",
+  "firstRealPhase": "2D",
+  "description": "Read-only MCP bridge to the GitNexus code graph — index status, symbol context, impact analysis.",
+  "tools": [],
+  "plannedTools": [
+    { "name": "gitnexus-status.index", "kind": "read-only", "description": "Index freshness + symbol/relation counts." },
+    { "name": "gitnexus-status.query", "kind": "read-only", "description": "Execution-flow query for a concept." },
+    { "name": "gitnexus-status.context", "kind": "read-only", "description": "Callers/callees/processes for a symbol." },
+    { "name": "gitnexus-status.impact", "kind": "read-only", "description": "Blast-radius for a symbol." }
+  ],
+  "safety": {
+    "mutation": false,
+    "network": "localhost-only",
+    "secretsAccess": false,
+    "notes": "Read-only. No writes. Gated behind roadmap Phase 2D."
+  }
+}
