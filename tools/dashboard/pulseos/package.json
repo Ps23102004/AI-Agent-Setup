@@ -16,7 +16,8 @@
     "council-run": "node scripts/pulse-council-run.mjs",
     "model": "node scripts/pulse-model.mjs",
     "phone": "node scripts/pulse-phone.mjs",
-    "grant": "node scripts/pulse-approval-grant.mjs"
+    "grant": "node scripts/pulse-approval-grant.mjs",
+    "control": "node scripts/pulse-control.mjs"
   },
   "dependencies": {
     "clsx": "^2.1.1",

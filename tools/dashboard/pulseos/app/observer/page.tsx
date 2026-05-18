@@ -38,6 +38,8 @@ export default async function ObserverPage() {
     modelInvocations,
     phoneSends,
     approvalGrants,
+    controlResults,
+    killSwitchEngaged,
     eventSource,
     livenessSource,
   } = await loadObserverPayloadLive();
@@ -58,6 +60,8 @@ export default async function ObserverPage() {
         modelInvocations={modelInvocations}
         phoneSends={phoneSends}
         approvalGrants={approvalGrants}
+        controlResults={controlResults}
+        killSwitchEngaged={killSwitchEngaged}
         eventSource={eventSource}
         livenessSource={livenessSource}
       />

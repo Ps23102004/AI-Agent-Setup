@@ -22,6 +22,10 @@ import { parseActionResults } from "@/lib/pulse/action-gateway";
 import type { ActionResult } from "@/lib/pulse/actions";
 import { parseGrantLedger, type ApprovalGrant } from "@/lib/pulse/approval-bridge";
 import {
+  parseControlLog,
+  type ControlledActionResult,
+} from "@/lib/pulse/controlled-actions";
+import {
   deriveApprovalQueue,
   parseApprovalLedger,
   type ApprovalIntent,
@@ -89,6 +93,15 @@ export interface ObserverPayload {
    * records authority; it never executes anything.
    */
   approvalGrants: ApprovalGrant[];
+  /**
+   * The controlled-action audit log (Phase 19) — `.pulseos/control-log.jsonl`,
+   * newest-first. Each `ControlledActionResult` is one allowlisted-action
+   * attempt (dry-run / completed / rejected / blocked / killed). Read-only
+   * display: the dashboard runs nothing.
+   */
+  controlResults: ControlledActionResult[];
+  /** Whether the Phase 19 kill switch (`.pulseos/KILL`) is engaged. */
+  killSwitchEngaged: boolean;
   /** Whether `events` came from the local runtime log or the fixture. */
   eventSource: EventSource;
   /** Whether Hub node liveness is real or from the fixture. */
@@ -184,6 +197,35 @@ function readApprovalGrants(): ApprovalGrant[] {
     return parseGrantLedger(readFileSync(path, "utf8"));
   } catch {
     return [];
+  }
+}
+
+/** The local controlled-action audit log written by `pulse-control` (git-ignored). */
+function controlLogPath(): string {
+  return join(process.cwd(), ".pulseos", "control-log.jsonl");
+}
+
+/**
+ * Read the local controlled-action audit log (Phase 19), newest-first.
+ * Read-only and defensive. PulseOS never writes this log; `pulse-control` is
+ * the only writer and stays manual.
+ */
+function readControlResults(): ControlledActionResult[] {
+  try {
+    const path = controlLogPath();
+    if (!existsSync(path)) return [];
+    return parseControlLog(readFileSync(path, "utf8")).reverse();
+  } catch {
+    return [];
+  }
+}
+
+/** Whether the Phase 19 kill switch file (`.pulseos/KILL`) is present. */
+function readKillSwitch(): boolean {
+  try {
+    return existsSync(join(process.cwd(), ".pulseos", "KILL"));
+  } catch {
+    return false;
   }
 }
 
@@ -287,6 +329,8 @@ export function loadObserverPayload(): ObserverPayload {
     modelInvocations: readModelInvocations(),
     phoneSends: readPhoneSends(),
     approvalGrants: readApprovalGrants(),
+    controlResults: readControlResults(),
+    killSwitchEngaged: readKillSwitch(),
     livenessSource: "fixture",
     generatedAt: new Date().toISOString(),
   };

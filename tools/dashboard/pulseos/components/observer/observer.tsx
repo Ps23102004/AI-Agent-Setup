@@ -8,6 +8,7 @@ import { ActionResults } from "@/components/observer/action-results";
 import { AdvisoryFeed } from "@/components/observer/advisory-feed";
 import { ApprovalBridge } from "@/components/observer/approval-bridge";
 import { ApprovalStatus } from "@/components/observer/approval-status";
+import { ControlledActions } from "@/components/observer/controlled-actions";
 import { CouncilRoles } from "@/components/observer/council-roles";
 import { CouncilTimeline } from "@/components/observer/council-timeline";
 import { DetailPanel } from "@/components/observer/detail-panel";
@@ -33,6 +34,7 @@ import type { ActionResult } from "@/lib/pulse/actions";
 import type { ApprovalIntent } from "@/lib/pulse/approvals";
 import type { ApprovalGrant } from "@/lib/pulse/approval-bridge";
 import type { CouncilRun } from "@/lib/pulse/council";
+import type { ControlledActionResult } from "@/lib/pulse/controlled-actions";
 import type { ModelInvocation } from "@/lib/pulse/model-adapter";
 import { deriveNotifications } from "@/lib/pulse/notify";
 import type { PhoneSendRecord } from "@/lib/pulse/phone-dispatch";
@@ -106,6 +108,8 @@ export function Observer({
   modelInvocations,
   phoneSends,
   approvalGrants,
+  controlResults,
+  killSwitchEngaged,
   eventSource,
   livenessSource,
 }: {
@@ -120,6 +124,8 @@ export function Observer({
   modelInvocations: ModelInvocation[];
   phoneSends: PhoneSendRecord[];
   approvalGrants: ApprovalGrant[];
+  controlResults: ControlledActionResult[];
+  killSwitchEngaged: boolean;
   eventSource: EventSource;
   livenessSource: LivenessSource;
 }) {
@@ -200,6 +206,10 @@ export function Observer({
 
       <div className="mt-4">
         <ApprovalBridge grants={approvalGrants} />
+      </div>
+
+      <div className="mt-4">
+        <ControlledActions results={controlResults} killSwitchEngaged={killSwitchEngaged} />
       </div>
 
       <div className="mt-4">
