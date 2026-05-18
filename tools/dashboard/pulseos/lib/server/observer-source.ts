@@ -16,15 +16,18 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { mergeLiveness } from "@/lib/pulse/derive";
-import type { HubState, ObserverSource, PulseEvent } from "@/lib/pulse/schema";
+import type { HubState, InfraSignal, ObserverSource, PulseEvent } from "@/lib/pulse/schema";
 import { parseEventLog, type InvalidEvent } from "@/lib/pulse/validate";
 
 import { collectLiveness } from "./liveness";
+import { collectSignals } from "./signals";
 
 export interface ObserverPayload {
   hub: HubState;
   events: PulseEvent[];
   invalid: InvalidEvent[];
+  /** Infrastructure signals — tool/host facts, kept separate from `events`. */
+  signals: InfraSignal[];
   /** Where the payload came from — fixture, or fixture + live liveness. */
   source: ObserverSource;
   /** When this payload was assembled (not an audit timestamp). */
@@ -48,27 +51,29 @@ export function loadObserverPayload(): ObserverPayload {
     hub,
     events,
     invalid,
+    signals: [],
     source: "fixture",
     generatedAt: new Date().toISOString(),
   };
 }
 
 /**
- * Load the Observer payload with real read-only liveness merged onto the Hub
- * agent/tool nodes (Phase 2, Slice 2). The event log is unchanged — it stays
- * the curated fixture. If liveness collection fails for any reason, this falls
- * back to the plain fixture payload (fail-closed).
+ * Load the Observer payload with real read-only data merged in (Phase 2):
+ * Slice 2 — liveness on the Hub agent/tool nodes; Slice 3 — infrastructure
+ * signals. The event log is unchanged — it stays the curated fixture. Liveness
+ * and signals are collected independently and each fails closed: a failure in
+ * one leaves the fixture value (Hub) or an empty list (signals).
  */
 export async function loadObserverPayloadLive(): Promise<ObserverPayload> {
   const base = loadObserverPayload();
-  try {
-    const liveness = await collectLiveness();
-    return {
-      ...base,
-      hub: mergeLiveness(base.hub, liveness),
-      source: "live-liveness",
-    };
-  } catch {
-    return base;
-  }
+  const [liveness, signals] = await Promise.all([
+    collectLiveness().catch(() => null),
+    collectSignals().catch(() => [] as InfraSignal[]),
+  ]);
+  return {
+    ...base,
+    hub: liveness ? mergeLiveness(base.hub, liveness) : base.hub,
+    signals,
+    source: liveness ? "live-liveness" : "fixture",
+  };
 }

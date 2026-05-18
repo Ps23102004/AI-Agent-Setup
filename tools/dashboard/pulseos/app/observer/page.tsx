@@ -27,13 +27,20 @@ export const dynamic = "force-dynamic";
  */
 export default async function ObserverPage() {
   const config = loadConfig();
-  const { hub, events, invalid, source } = await loadObserverPayloadLive();
+  const { hub, events, invalid, signals, source } = await loadObserverPayloadLive();
   const graph = deriveGraph(hub, events);
 
   return (
     <main className="min-h-screen pb-12">
       <Header config={config} active="observer" />
-      <Observer hub={hub} events={events} invalid={invalid} graph={graph} source={source} />
+      <Observer
+        hub={hub}
+        events={events}
+        invalid={invalid}
+        graph={graph}
+        signals={signals}
+        source={source}
+      />
     </main>
   );
 }

@@ -8,9 +8,16 @@ import { DetailPanel } from "@/components/observer/detail-panel";
 import { EventFeed } from "@/components/observer/event-feed";
 import { NodeGraph } from "@/components/observer/node-graph";
 import { RailAudit } from "@/components/observer/rail-audit";
+import { SignalsStrip } from "@/components/observer/signals-strip";
 import { StrandChecklist } from "@/components/observer/strand-checklist";
 import { deriveStrandProgress, strandForProject } from "@/lib/pulse/derive";
-import type { HubState, ObserverSource, PulseEvent, PulseGraph } from "@/lib/pulse/schema";
+import type {
+  HubState,
+  InfraSignal,
+  ObserverSource,
+  PulseEvent,
+  PulseGraph,
+} from "@/lib/pulse/schema";
 import type { InvalidEvent } from "@/lib/pulse/validate";
 
 /** The persistent safety rail — Phase, data mode, and the no-action-surface fact. */
@@ -52,12 +59,14 @@ export function Observer({
   events,
   invalid,
   graph,
+  signals,
   source,
 }: {
   hub: HubState;
   events: PulseEvent[];
   invalid: InvalidEvent[];
   graph: PulseGraph;
+  signals: InfraSignal[];
   source: ObserverSource;
 }) {
   const primaryTask = hub.tasks[0];
@@ -87,6 +96,10 @@ export function Observer({
           <NodeGraph graph={graph} selectedId={selectedId} onSelect={setSelectedId} />
         </div>
         <EventFeed events={events} invalid={invalid} />
+      </div>
+
+      <div className="mt-4">
+        <SignalsStrip signals={signals} />
       </div>
 
       <div className="mt-4 grid gap-4 lg:grid-cols-3">

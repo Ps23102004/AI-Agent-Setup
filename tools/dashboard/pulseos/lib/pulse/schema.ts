@@ -72,6 +72,21 @@ export interface LivenessInfo {
 /** Where an ObserverPayload's data came from. */
 export type ObserverSource = "fixture" | "live-liveness";
 
+/** Status of one infrastructure signal. */
+export type InfraSignalStatus = "ok" | "warn" | "down" | "unknown";
+
+/**
+ * An infrastructure signal — a read-only tool/host fact (NOT a task event).
+ * Infrastructure signals are deliberately kept separate from PulseEvents: they
+ * carry no `task_id`, no `seq`, no event type, and never enter the event feed.
+ */
+export interface InfraSignal {
+  id: string;
+  label: string;
+  status: InfraSignalStatus;
+  detail: string;
+}
+
 // ── Events ──────────────────────────────────────────────────────────────────
 
 /** One append-only event from the PulseOS event log. */
