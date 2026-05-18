@@ -40,15 +40,29 @@ applied — `codex-review.md`).
 | `28-phase-14-ai-council-runtime.md` | Phase 14 — AI Council runtime prototype (record-and-display) |
 | `29-provider-credentials.md` | How the Tier-3 web provider API keys are supplied (env-only, no secrets) |
 | `30-provider-rails.md` | The registered local + web provider rails + the routing matrix |
-| `codex-review*.md` | The real Codex CLI architecture + roadmap reviews |
+| `31-phase-15-model-invocation.md` | Phase 15 — real bounded local Ollama model invocation |
+| `32-phase-16-council-runtime.md` | Phase 16 — the AI Council runtime executor |
+| `33-phase-17-phone-notifications.md` | Phase 17 — outbound dry-run phone-notification dispatch |
+| `34-phase-18-approval-bridge.md` | Phase 18 — the hash-chained approval bridge |
+| `35-phase-19-controlled-actions.md` | Phase 19 — the controlled-action allowlist + kill switch |
+| `36-phase-20-neural-ui-octogent.md` | Phase 20 — neural UI + real Octogent integration |
+| `37-phase-21-browser-layer.md` | Phase 21 — the planning-only browser layer |
+| `38-phase-22-memory-intelligence.md` | Phase 22 — nomic-embedding memory retrieval |
+| `39-phase-23-supervised-demo.md` | Phase 23 — the supervised end-to-end demo |
+| `codex-review*.md` | The real Codex CLI architecture + roadmap reviews (incl. `codex-review-phases-15-23.md`) |
 | `events/` | `pulse-event.schema.json` + `sample-feed.jsonl` fixtures |
 
 ## Status
 
-**Design + schema + fixtures.** No runtime code was added. The PulseOS
-(`:4317`) and PulseCore (`:4318`) dashboards already exist and stay read-only;
-this design *unifies and extends* them — Phase 1 makes PulseOS the single host
-with PulseCore embedded as the graph component.
+**Phases 1–23 built.** Phases 1–14 are the read-only Observer + council
+record-and-display. Phases 15–23 (`31`–`39`, gated by
+`codex-review-phases-15-23.md`) add **real local-model invocation**, the
+**council runtime executor**, dry-run phone dispatch, the hash-chained approval
+bridge, the controlled-action allowlist, neural UI + real Octogent integration,
+the planning-only browser layer, nomic-embedding memory retrieval, and the
+supervised end-to-end demo. The PulseOS web app (`:4317`) stays a commandless,
+read-only observatory — every real call or action runs only through an
+operator-invoked `pulse-*` CLI.
 
 ## The one rule
 

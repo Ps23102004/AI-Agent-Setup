@@ -111,6 +111,29 @@ Agent card states: **online** (green) · **degraded** (amber) · **offline** (re
 
 ---
 
+## Phases 15–23 — operator CLIs (v0.4.0)
+
+Phases 15–23 add **real** capabilities, but the dashboard stays a commandless,
+read-only observatory. Every real call or action runs only through an
+operator-invoked `pulse-*` CLI; the dashboard only *displays* the append-only
+records they write to git-ignored `.pulseos/`. All were built under the Codex
+review gate `docs/ai-os/pulseos/codex-review-phases-15-23.md`.
+
+| CLI | What it does | Posture |
+| --- | ------------ | ------- |
+| `npm run model` | Real bounded local Ollama model invocation | Advisory records only |
+| `npm run council-run` | The AI Council runtime executor | In-progress runs; never finalizes |
+| `npm run phone` | Outbound phone-notification dispatch | Dry-run by construction |
+| `npm run grant` | Hash-chained approval grants | Records authority; executes nothing |
+| `npm run control` | The controlled-action allowlist runner | Allowlist-only, gated, audited, kill switch |
+| `npm run browser-plan` | Browser-action planning | Planning only; no browser opened |
+| `npm run memory` | nomic-embedding memory retrieval | Repo-local, cited, no vault dump |
+| `npm run demo` | The supervised 12-step end-to-end demo | Local-only, non-destructive, no push |
+
+Per-phase detail: `docs/ai-os/pulseos/31`–`39`.
+
+---
+
 ## Configuration — `pulseos.config.json`
 
 - **`orchestration.gitnexus`** — `serveUrl`, probe timeout, poll interval.
