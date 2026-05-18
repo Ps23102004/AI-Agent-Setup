@@ -38,3 +38,10 @@ deliberate future task (Phase 2B governance work), not part of Phase 2A.
 | `repo-explorer` | Read-only codebase navigation | `Read, Grep, Glob` |
 | `test-planner` | Plans test coverage (does not run tests) | `Read, Grep, Glob` |
 | `docs-logger` | Drafts documentation / log entries | `Read, Grep, Glob` |
+| `research-scout` | Plans/scopes research (does not browse) | `Read, Grep, Glob` |
+| `workflow-critic` | Critiques plans/changes for scope + governance gaps | `Read, Grep, Glob` |
+
+The curated role mapping for these agents — and the roles fulfilled outside
+`agents/` (Codex CLI, the Claude operator, the local-LLM router) — lives in
+`docs/ai-os/agent-roster.md`. New agents are added only for a real recurring
+gap; the AI OS deliberately runs a small, curated set, not a large agent pack.
