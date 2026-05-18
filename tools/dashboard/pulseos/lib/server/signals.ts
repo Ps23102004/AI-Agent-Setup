@@ -21,6 +21,7 @@ import { findOnPath } from "@/lib/cli";
 import { loadConfig } from "@/lib/config";
 import { probe } from "@/lib/health";
 import type { InfraSignal } from "@/lib/pulse/schema";
+import { interpretOctogentSignal } from "@/lib/pulse/tool-inventory";
 
 import { fromAppDir, repoRoot } from "./paths";
 
@@ -107,6 +108,27 @@ function rufloDaemonSignal(): InfraSignal {
 }
 
 /**
+ * Octogent — a read-only check that the vendored control-surface directory is
+ * present. No subprocess, no probe (config `healthCheck` is `null`), no
+ * watcher. The result is shaped by the pure `interpretOctogentSignal`.
+ */
+function octogentSignal(): InfraSignal {
+  try {
+    const dir = fromAppDir(
+      cfgString(loadConfig().services?.octogent?.path, "../../orchestration/octogent-dashboard"),
+    );
+    return interpretOctogentSignal(existsSync(dir));
+  } catch {
+    return {
+      id: "octogent",
+      label: "Octogent dashboard",
+      status: "unknown",
+      detail: "Octogent state unreadable",
+    };
+  }
+}
+
+/**
  * Collect all infrastructure signals. Two time-boxed HTTP probes run in
  * parallel; everything else is synchronous read-only checks.
  */
@@ -124,6 +146,7 @@ export async function collectSignals(): Promise<InfraSignal[]> {
   return [
     gitnexusIndexSignal(),
     rufloDaemonSignal(),
+    octogentSignal(),
     {
       id: "openclaw-gateway",
       label: "OpenClaw gateway",
