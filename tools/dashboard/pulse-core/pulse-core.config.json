@@ -1,8 +1,8 @@
 {
-  "version": "0.1.0",
+  "version": "0.2.0",
   "name": "PulseCore",
-  "description": "Read-only live orchestration graph for the AI Operating System. Phase 1 MVP — observation only, no control actions.",
-  "generatedBy": "Claude Code — Codex-approved Phase 1 MVP",
+  "description": "Read-only live orchestration graph for the AI Operating System. Phase 5 — observation only (graph + observatory + live event log), no control actions.",
+  "generatedBy": "Claude Code — Codex-approved Phase 1 MVP + Phase 5 observability enhancement",
 
   "dashboard": {
     "port": 4318,

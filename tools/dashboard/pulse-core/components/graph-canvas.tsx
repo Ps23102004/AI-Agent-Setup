@@ -17,7 +17,9 @@ import { useGraph } from "@/hooks/use-graph";
 import type { GraphNode } from "@/lib/types";
 
 import { DetailPanel } from "./detail-panel";
+import { EventLog } from "./event-log";
 import { Header } from "./header";
+import { ObservatoryPanel } from "./observatory-panel";
 import { SystemNode } from "./system-node";
 
 // Defined at module scope so React Flow does not warn about a new object each render.
@@ -66,6 +68,8 @@ export function GraphCanvas() {
   return (
     <div className="relative h-screen w-screen">
       <Header connected={connected} nodeCount={graph?.nodes.length ?? 0} error={error} />
+      <ObservatoryPanel graph={graph} eventCount={events.length} />
+      <EventLog events={events} connected={connected} />
       <ReactFlow
         nodes={rfNodes}
         edges={rfEdges}
