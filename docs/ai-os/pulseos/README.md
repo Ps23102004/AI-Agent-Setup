@@ -19,7 +19,12 @@ applied — `codex-review.md`).
 | `07-phone-reporting.md` | OpenClaw/iMessage reporting + the setup/fix checklist |
 | `08-tool-audit.md` | Current state of every tool, classified |
 | `09-phase-1-observer.md` | The Phase 1 "Observer" prototype scope + build plan |
-| `codex-review.md` | The real Codex CLI architecture review |
+| `10-phase-2-collectors.md` | Phase 2 — real liveness + infrastructure signals |
+| `11-phase-3-event-emitter.md` | Phase 3 — `pulse-emit` workflow event emitter |
+| `12-emission-protocol.md` | The manual emission protocol for `pulse-emit` |
+| `13-next-session-roadmap.md` | Handoff runbook for Phases 4–8 |
+| `14-phase-4-session-ledger.md` | Phase 4 — the session ledger / current-run view |
+| `codex-review*.md` | The real Codex CLI architecture + roadmap reviews |
 | `events/` | `pulse-event.schema.json` + `sample-feed.jsonl` fixtures |
 
 ## Status
