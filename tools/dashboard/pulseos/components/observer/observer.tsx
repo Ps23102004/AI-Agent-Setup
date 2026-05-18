@@ -6,6 +6,7 @@ import { Eye, ShieldCheck } from "lucide-react";
 
 import { ActionResults } from "@/components/observer/action-results";
 import { AdvisoryFeed } from "@/components/observer/advisory-feed";
+import { ApprovalBridge } from "@/components/observer/approval-bridge";
 import { ApprovalStatus } from "@/components/observer/approval-status";
 import { CouncilRoles } from "@/components/observer/council-roles";
 import { CouncilTimeline } from "@/components/observer/council-timeline";
@@ -30,6 +31,7 @@ import {
 } from "@/lib/pulse/derive";
 import type { ActionResult } from "@/lib/pulse/actions";
 import type { ApprovalIntent } from "@/lib/pulse/approvals";
+import type { ApprovalGrant } from "@/lib/pulse/approval-bridge";
 import type { CouncilRun } from "@/lib/pulse/council";
 import type { ModelInvocation } from "@/lib/pulse/model-adapter";
 import { deriveNotifications } from "@/lib/pulse/notify";
@@ -103,6 +105,7 @@ export function Observer({
   councilRuns,
   modelInvocations,
   phoneSends,
+  approvalGrants,
   eventSource,
   livenessSource,
 }: {
@@ -116,6 +119,7 @@ export function Observer({
   councilRuns: CouncilRun[];
   modelInvocations: ModelInvocation[];
   phoneSends: PhoneSendRecord[];
+  approvalGrants: ApprovalGrant[];
   eventSource: EventSource;
   livenessSource: LivenessSource;
 }) {
@@ -192,6 +196,10 @@ export function Observer({
 
       <div className="mt-4">
         <ApprovalStatus approvals={approvals} />
+      </div>
+
+      <div className="mt-4">
+        <ApprovalBridge grants={approvalGrants} />
       </div>
 
       <div className="mt-4">

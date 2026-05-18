@@ -20,6 +20,7 @@ import { join } from "node:path";
 
 import { parseActionResults } from "@/lib/pulse/action-gateway";
 import type { ActionResult } from "@/lib/pulse/actions";
+import { parseGrantLedger, type ApprovalGrant } from "@/lib/pulse/approval-bridge";
 import {
   deriveApprovalQueue,
   parseApprovalLedger,
@@ -81,6 +82,13 @@ export interface ObserverPayload {
    * transmitted; the dashboard has no inbound surface.
    */
   phoneSends: PhoneSendRecord[];
+  /**
+   * The approval-grant ledger (Phase 18) — `.pulseos/approval-grants.jsonl`, in
+   * append order (the hash chain depends on order). Each `ApprovalGrant` is a
+   * hardened, hash-chained governance record. Read-only display: a grant
+   * records authority; it never executes anything.
+   */
+  approvalGrants: ApprovalGrant[];
   /** Whether `events` came from the local runtime log or the fixture. */
   eventSource: EventSource;
   /** Whether Hub node liveness is real or from the fixture. */
@@ -153,6 +161,27 @@ function readPhoneSends(): PhoneSendRecord[] {
     const path = phoneSendsPath();
     if (!existsSync(path)) return [];
     return parsePhoneSendLog(readFileSync(path, "utf8")).reverse();
+  } catch {
+    return [];
+  }
+}
+
+/** The local approval-grant ledger written by `pulse-approval-grant` (git-ignored). */
+function approvalGrantsPath(): string {
+  return join(process.cwd(), ".pulseos", "approval-grants.jsonl");
+}
+
+/**
+ * Read the local approval-grant ledger (Phase 18), in append order — the hash
+ * chain depends on order, so this is NOT reversed. Read-only and defensive — a
+ * missing or unreadable ledger yields an empty list. PulseOS never writes this
+ * ledger; `pulse-approval-grant` is the only writer and stays manual.
+ */
+function readApprovalGrants(): ApprovalGrant[] {
+  try {
+    const path = approvalGrantsPath();
+    if (!existsSync(path)) return [];
+    return parseGrantLedger(readFileSync(path, "utf8"));
   } catch {
     return [];
   }
@@ -257,6 +286,7 @@ export function loadObserverPayload(): ObserverPayload {
     councilRuns: readCouncilRuns(),
     modelInvocations: readModelInvocations(),
     phoneSends: readPhoneSends(),
+    approvalGrants: readApprovalGrants(),
     livenessSource: "fixture",
     generatedAt: new Date().toISOString(),
   };
