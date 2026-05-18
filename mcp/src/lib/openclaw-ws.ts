@@ -11,6 +11,21 @@ export interface OpenClawRpcResult {
   error?: string;
 }
 
+/**
+ * Allowlist of OpenClaw gateway RPC methods this adapter may call. Every entry
+ * is a read-only / status RPC. The adapter fails closed on anything else, so
+ * it cannot be misused to call a mutating RPC even by a future caller.
+ */
+const READ_ONLY_RPC = new Set<string>([
+  "channels.status",
+  "sessions.list",
+  "agents.list",
+  "skills.status",
+  "health",
+  "status",
+  "system-presence",
+]);
+
 /** Read the OpenClaw gateway shared token at runtime. Never logged or returned. */
 function readGatewayToken(): string | undefined {
   try {
@@ -35,6 +50,17 @@ export async function openclawReadRpc(
   methods: string[],
   timeoutMs = 6000,
 ): Promise<OpenClawRpcResult> {
+  // Fail closed: reject any requested method that is not on the read-only
+  // allowlist, before opening a socket.
+  const disallowed = methods.filter((m) => !READ_ONLY_RPC.has(m));
+  if (disallowed.length > 0) {
+    return {
+      connected: false,
+      results: {},
+      error: `disallowed non-read-only RPC method(s): ${disallowed.join(", ")}`,
+    };
+  }
+
   const token = readGatewayToken();
   return new Promise<OpenClawRpcResult>((resolve) => {
     const results: Record<string, unknown> = {};
