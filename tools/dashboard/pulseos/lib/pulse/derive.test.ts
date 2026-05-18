@@ -2,7 +2,13 @@ import { readFileSync } from "node:fs";
 
 import { describe, expect, it } from "vitest";
 
-import { deriveGraph, deriveStrandProgress, deriveTaskStatus, strandForProject } from "./derive";
+import {
+  deriveGraph,
+  deriveStrandProgress,
+  deriveTaskStatus,
+  mergeLiveness,
+  strandForProject,
+} from "./derive";
 import type { HubState } from "./schema";
 import { parseEventLog } from "./validate";
 
@@ -96,5 +102,36 @@ describe("strands", () => {
     const states = deriveStrandProgress(strand, TASK, events.filter((e) => e.seq <= 3));
     expect(states[0]).toBe("done"); // codex.plan.ready reached
     expect(states).toContain("current");
+  });
+});
+
+describe("mergeLiveness", () => {
+  it("replaces liveness for a matching agent id", () => {
+    const merged = mergeLiveness(hub, { phone: { liveness: "online" } });
+    expect(merged.agents.find((a) => a.id === "phone")?.liveness).toBe("online");
+  });
+
+  it("applies the provided note", () => {
+    const merged = mergeLiveness(hub, {
+      codex: { liveness: "online", note: "live · codex CLI on PATH" },
+    });
+    expect(merged.agents.find((a) => a.id === "codex")?.note).toBe("live · codex CLI on PATH");
+  });
+
+  it("leaves agents absent from the map untouched", () => {
+    const merged = mergeLiveness(hub, { codex: { liveness: "offline" } });
+    expect(merged.agents.find((a) => a.id === "research")).toEqual(
+      hub.agents.find((a) => a.id === "research"),
+    );
+  });
+
+  it("does not mutate the input hub", () => {
+    const before = hub.agents.find((a) => a.id === "codex")?.liveness;
+    mergeLiveness(hub, { codex: { liveness: "offline" } });
+    expect(hub.agents.find((a) => a.id === "codex")?.liveness).toBe(before);
+  });
+
+  it("an empty map yields equivalent agents", () => {
+    expect(mergeLiveness(hub, {}).agents).toEqual(hub.agents);
   });
 });

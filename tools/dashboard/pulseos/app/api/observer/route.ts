@@ -10,11 +10,11 @@
 
 import { NextResponse } from "next/server";
 
-import { loadObserverPayload } from "@/lib/server/observer-source";
+import { loadObserverPayloadLive } from "@/lib/server/observer-source";
 
 // Evaluate fresh on every request; never cached.
 export const dynamic = "force-dynamic";
 
-export function GET(): NextResponse {
-  return NextResponse.json(loadObserverPayload());
+export async function GET(): Promise<NextResponse> {
+  return NextResponse.json(await loadObserverPayloadLive());
 }

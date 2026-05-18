@@ -63,6 +63,15 @@ export type TaskStatus = (typeof TASK_STATUSES)[number];
 /** Liveness of a tool/agent node (not a task). */
 export type Liveness = "online" | "degraded" | "offline" | "dormant" | "unknown";
 
+/** A liveness verdict for one node, with an honest one-line reason. */
+export interface LivenessInfo {
+  liveness: Liveness;
+  note?: string;
+}
+
+/** Where an ObserverPayload's data came from. */
+export type ObserverSource = "fixture" | "live-liveness";
+
 // ── Events ──────────────────────────────────────────────────────────────────
 
 /** One append-only event from the PulseOS event log. */

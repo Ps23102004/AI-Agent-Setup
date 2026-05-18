@@ -10,6 +10,7 @@ import {
   type GraphEdge,
   type GraphNode,
   type HubState,
+  type LivenessInfo,
   type PulseEvent,
   type PulseGraph,
   type PulseRail,
@@ -344,4 +345,26 @@ export function deriveStrandProgress(
     if (i === firstPending) return taskBlocked ? "blocked" : "current";
     return "pending";
   });
+}
+
+// ── Liveness ────────────────────────────────────────────────────────────────
+
+/**
+ * Merge real liveness onto Hub agent/tool nodes. Pure: returns a new HubState
+ * with each agent's `liveness` (and `note`) replaced where the map has an
+ * entry, keyed by agent id. Agents absent from the map keep their existing
+ * values — liveness is never faked for a node that was not actually checked.
+ */
+export function mergeLiveness(
+  hub: HubState,
+  liveness: Record<string, LivenessInfo>,
+): HubState {
+  return {
+    ...hub,
+    agents: hub.agents.map((a) => {
+      const info = liveness[a.id];
+      if (!info) return a;
+      return { ...a, liveness: info.liveness, note: info.note ?? a.note };
+    }),
+  };
 }

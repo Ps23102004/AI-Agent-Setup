@@ -10,11 +10,12 @@ import { NodeGraph } from "@/components/observer/node-graph";
 import { RailAudit } from "@/components/observer/rail-audit";
 import { StrandChecklist } from "@/components/observer/strand-checklist";
 import { deriveStrandProgress, strandForProject } from "@/lib/pulse/derive";
-import type { HubState, PulseEvent, PulseGraph } from "@/lib/pulse/schema";
+import type { HubState, ObserverSource, PulseEvent, PulseGraph } from "@/lib/pulse/schema";
 import type { InvalidEvent } from "@/lib/pulse/validate";
 
-/** The persistent safety rail — Phase, mode, and the no-action-surface fact. */
-function SafetyRail({ phase }: { phase: string }) {
+/** The persistent safety rail — Phase, data mode, and the no-action-surface fact. */
+function SafetyRail({ phase, source }: { phase: string; source: ObserverSource }) {
+  const liveLiveness = source === "live-liveness";
   return (
     <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-accent/25 bg-accent/10 px-3 py-2 text-[11px]">
       <span className="inline-flex items-center gap-1.5 font-semibold text-accent">
@@ -23,9 +24,14 @@ function SafetyRail({ phase }: { phase: string }) {
       </span>
       <span className="text-slate-300">read-only</span>
       <span className="text-muted">·</span>
-      <span className="text-slate-300">fixture data</span>
+      <span className="text-slate-300">events: fixture</span>
       <span className="text-muted">·</span>
-      <span className="text-slate-300">no live collectors</span>
+      <span className="text-slate-300">
+        liveness:{" "}
+        <span className={liveLiveness ? "text-emerald-300" : undefined}>
+          {liveLiveness ? "live" : "fixture"}
+        </span>
+      </span>
       <span className="text-muted">·</span>
       <span className="font-medium text-rose-300/90">actions unavailable</span>
     </div>
@@ -33,23 +39,26 @@ function SafetyRail({ phase }: { phase: string }) {
 }
 
 /**
- * PulseOS Observer — the Phase 1 read-only orchestration observer.
+ * PulseOS Observer — the read-only orchestration observer.
  *
  * Renders the derived graph, the event feed, a detail panel, the active
- * strand, and the rail audit from fixture data. It holds only UI selection
- * state; it never mutates Hub state and exposes no action controls
- * (docs/ai-os/pulseos/09-phase-1-observer.md).
+ * strand, and the rail audit. Tool/agent node liveness can be real (Phase 2
+ * Slice 2); the event log stays the curated fixture. It holds only UI
+ * selection state; it never mutates Hub state and exposes no action controls
+ * (docs/ai-os/pulseos/09-phase-1-observer.md, 10-phase-2-collectors.md).
  */
 export function Observer({
   hub,
   events,
   invalid,
   graph,
+  source,
 }: {
   hub: HubState;
   events: PulseEvent[];
   invalid: InvalidEvent[];
   graph: PulseGraph;
+  source: ObserverSource;
 }) {
   const primaryTask = hub.tasks[0];
   const [selectedId, setSelectedId] = useState<string>(
@@ -71,7 +80,7 @@ export function Observer({
         </span>
       </div>
 
-      <SafetyRail phase={hub.phase} />
+      <SafetyRail phase={hub.phase} source={source} />
 
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="lg:col-span-2">
