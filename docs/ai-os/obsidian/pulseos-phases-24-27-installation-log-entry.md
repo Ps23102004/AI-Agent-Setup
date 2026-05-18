@@ -45,8 +45,17 @@ This is the in-repo draft; the same entry is mirrored to the vault log.
     stayed dry-run — message rendered, nothing transmitted, no iMessage sent.
     Outbound-only: no inbound reader, no reply parser, forbidden-key guard
     rejects inbound shapes and raw phone-number keys. A `PhoneLive` panel marks
-    each attempt delivered/failed/dry-run/blocked honestly. *(Phase 27 entry
-    appended below.)*
+    each attempt delivered/failed/dry-run/blocked honestly.
+  - **27 — Neural-brain UI foundation:** `neural-brain.ts` + `NeuralBrain`
+    component + design doc `43`. A read-only SVG graph — core, 8 tentacles, 2
+    safety gates — derived deterministically from real payload counts. Every
+    node carries a real/simulated capability ring; every edge flows only when
+    its backing records exist (model-call & memory pulses, the Phase 24
+    feedback loop, the approval/action gates). No fake live state, no action
+    controls (asserted by a source test). Corrected a stale Phase 20 tag:
+    `memory` is now `real` (Phase 22 shipped retrieval). The doc carries the
+    information architecture + a 7-item visual roadmap for the deferred
+    final-aesthetic phase. Foundation only — not overbuilt.
 
 - **Real / mock / blocked status:**
   | Capability | Status |
@@ -62,21 +71,29 @@ This is the in-repo draft; the same entry is mirrored to the vault log.
   | Outbound phone notification | **DRY-RUN** — 6 of 9 readiness gates unmet (stale build, no FDA, no allowlist); no iMessage sent |
   | Real iMessage delivery | **BLOCKED** — needs canonical OpenClaw build, FDA, recipient allowlist, `phone-live` grant (operator steps) |
   | Inbound phone control | **BLOCKED** — permanently out of scope; no reader, no reply parser |
-  | Neural-brain UI (Phase 27) | *(pending — see appended entry)* |
+  | Neural-brain UI foundation (graph + SVG panel) | **REAL** — read-only, derived from real payload counts; no fake state |
+  | Neural-brain final aesthetic | **DEFERRED** — separate, separately-approved phase (7-item roadmap in doc 43) |
+  | Action controls on the dashboard | **BLOCKED** — commandless observatory; no buttons, no dispatch (ever) |
 
-- **Files (Phase 24):** `lib/pulse/feedback.ts` (+ `feedback.test.ts`),
-  `scripts/pulse-council-run.mjs` (+ feedback subcommands & parity tests),
-  `scripts/pulse-memory.mjs` (feedback indexing), `lib/server/observer-source.ts`
-  (payload field), `components/observer/feedback-panel.tsx`, `observer.tsx` +
-  `observer/page.tsx` wiring, `docs/ai-os/pulseos/40-phase-24-council-feedback.md`,
-  `codex-review-phases-24-27.md`.
+- **Files:** per phase — a pure `lib/pulse/*.ts` module + test, an
+  operator-invoked `scripts/pulse-*.mjs` CLI + parity test (24/25/26), a
+  read-only `components/observer/*.tsx` panel, `observer.tsx` + `observer/page.tsx`
+  + `observer-source.ts` wiring, and `docs/ai-os/pulseos/40–43`. Phase 24:
+  `feedback.ts`. Phase 25: `web-provider.ts` + `pulse-web.mjs`. Phase 26:
+  `phone-live.ts` + `pulse-phone-live.mjs`. Phase 27: `neural-brain.ts` +
+  `NeuralBrain` (derives client-side — no payload change) + the corrected
+  `neural-ui.ts` memory tag. Plus `codex-review-phases-24-27.md`.
 
-- **Validation (Phase 24):** `npm test` 410 → **436 passing** (+26);
-  `npm run build` clean; `/observer` 200 (FeedbackPanel renders);
-  `gitnexus detect_changes` — risk heuristic HIGH from symbol *count* (editing
-  inside `main()` touches every local const), actual blast radius LOW and
-  additive (confirmed by upfront `gitnexus impact` — Observer payload + new
-  read-only panel only; no existing contract changed).
+- **Validation:** `npm test` 410 → **500 passing** (+90 across the 4 phases);
+  `npm run build` clean each phase; `/observer` 200 each phase (every new panel
+  renders); `gitnexus detect_changes` each phase — the risk heuristic reads HIGH
+  from symbol *count* (editing inside `main()` / the Observer touches many local
+  consts), but the actual blast radius is LOW and additive — confirmed by the
+  upfront `gitnexus impact` runs: a new Observer-payload field + a new read-only
+  panel per phase, no existing contract changed. Real proofs: feedback captured
+  + searched + memory-indexed; one live OpenAI request reached the API (HTTP 429
+  quota, $0); a real OpenClaw readiness probe ran (6/9 gates ⇒ dry-run); the
+  brain graph derives 11 nodes / 15 edges from real counts.
 
 - **Safety:** Per-phase Codex-reviewed plan. PulseOS web app calls no model and
   triggers no action — only operator-invoked CLIs do. Every record is

@@ -44,9 +44,10 @@ describe("the 8 tentacles", () => {
     for (const id of TENTACLE_IDS) {
       expect(["real", "simulated"]).toContain(TENTACLES[id].capability);
     }
-    // Researcher (gated web) and memory (Phase 22) are honestly simulated.
+    // Researcher (gated Tier-3 web rails) is honestly simulated; memory is
+    // real — Phase 22 shipped semantic retrieval over repo-local knowledge.
     expect(TENTACLES.researcher.capability).toBe("simulated");
-    expect(TENTACLES.memory.capability).toBe("simulated");
+    expect(TENTACLES.memory.capability).toBe("real");
     expect(TENTACLES.coder.capability).toBe("real");
   });
 
@@ -87,9 +88,11 @@ describe("deriveTentacleActivity", () => {
       approvalGrants: 9,
     });
     const byId = Object.fromEntries(states.map((s) => [s.tentacle.id, s]));
+    // researcher is simulated — zero activity by construction.
     expect(byId.researcher.activity).toBe(0);
-    expect(byId.memory.activity).toBe(0);
     expect(byId.researcher.live).toBe(false);
+    // memory is real but carries no payload count to map — still zero here.
+    expect(byId.memory.activity).toBe(0);
   });
 });
 
@@ -97,8 +100,8 @@ describe("summarizeTentacles", () => {
   it("counts real / simulated / live", () => {
     const s = summarizeTentacles(deriveTentacleActivity(ZERO));
     expect(s.total).toBe(8);
-    expect(s.real).toBe(6);
-    expect(s.simulated).toBe(2);
+    expect(s.real).toBe(7);
+    expect(s.simulated).toBe(1);
     expect(s.live).toBe(1);
   });
 });

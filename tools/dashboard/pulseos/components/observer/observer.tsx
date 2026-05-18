@@ -19,6 +19,7 @@ import { FeedbackPanel } from "@/components/observer/feedback-panel";
 import { MemoryLinks } from "@/components/observer/memory-links";
 import { MemoryPanel } from "@/components/observer/memory-panel";
 import { ModelRuns } from "@/components/observer/model-runs";
+import { NeuralBrain } from "@/components/observer/neural-brain";
 import { NeuralRails } from "@/components/observer/neural-rails";
 import { NodeGraph } from "@/components/observer/node-graph";
 import { OctogentPanel } from "@/components/observer/octogent-panel";
@@ -47,6 +48,7 @@ import type { ControlledActionResult } from "@/lib/pulse/controlled-actions";
 import type { DemoRun } from "@/lib/pulse/demo";
 import type { FeedbackSummary } from "@/lib/pulse/feedback";
 import type { MemorySummary } from "@/lib/pulse/memory";
+import { deriveBrainGraph } from "@/lib/pulse/neural-brain";
 import type { ModelInvocation } from "@/lib/pulse/model-adapter";
 import type { OctogentState } from "@/lib/pulse/octogent";
 import type { PhoneLiveSendRecord, PhoneLiveSummary } from "@/lib/pulse/phone-live";
@@ -193,6 +195,14 @@ export function Observer({
     controlResults: controlResults.length,
     approvalGrants: approvalGrants.length,
   };
+  // Phase 27 — the neural-brain graph is derived client-side from the real
+  // payload counts already in props; no fabricated state, no extra payload.
+  const brainGraph = deriveBrainGraph({
+    ...neuralCounts,
+    feedback: feedback.length,
+    webCalls: webCalls.length,
+    memoryItems: memorySummary.total,
+  });
 
   return (
     <div className="mx-auto max-w-7xl px-6 pt-5">
@@ -226,6 +236,10 @@ export function Observer({
 
       <div className="mt-4">
         <NeuralRails counts={neuralCounts} octogent={octogent} />
+      </div>
+
+      <div className="mt-4">
+        <NeuralBrain graph={brainGraph} />
       </div>
 
       <div className="mt-4">

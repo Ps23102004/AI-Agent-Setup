@@ -53,9 +53,9 @@ export interface Tentacle {
 
 /**
  * The 8 tentacles. `capability` is the honest 2026-05-18 posture: planner,
- * coder, critic, notifier, validator, and visualizer are backed by the real
- * Phase 15–19 work; researcher (web rails, gated) and memory (Phase 22) are
- * still `simulated`.
+ * coder, critic, notifier, validator, visualizer, and memory are backed by
+ * real Phase 15–24 work (memory retrieval shipped in Phase 22); only
+ * researcher — the gated Tier-3 web rails — is still `simulated`.
  */
 export const TENTACLES: Record<TentacleId, Tentacle> = {
   planner: {
@@ -94,8 +94,8 @@ export const TENTACLES: Record<TentacleId, Tentacle> = {
     id: "memory",
     label: "Memory",
     councilRail: "obsidian",
-    capability: "simulated",
-    description: "Semantic memory retrieval — built in Phase 22.",
+    capability: "real",
+    description: "Semantic memory retrieval over repo-local knowledge (Phase 22).",
     phase: "Phase 22 — memory intelligence",
   },
   notifier: {
@@ -170,7 +170,8 @@ export function deriveTentacleActivity(counts: NeuralCounts): TentacleState[] {
       case "validator":
         return counts.controlResults;
       default:
-        // researcher + memory are simulated; visualizer has no record count.
+        // researcher is simulated; memory + visualizer have no payload count
+        // to map (memory activity is the Phase 22 index, surfaced elsewhere).
         return 0;
     }
   };
