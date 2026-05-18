@@ -18,6 +18,11 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
+import {
+  deriveApprovalQueue,
+  parseApprovalLedger,
+  type ApprovalIntent,
+} from "@/lib/pulse/approvals";
 import { mergeLiveness } from "@/lib/pulse/derive";
 import type {
   EventSource,
@@ -37,6 +42,12 @@ export interface ObserverPayload {
   invalid: InvalidEvent[];
   /** Infrastructure signals — tool/host facts, kept separate from `events`. */
   signals: InfraSignal[];
+  /**
+   * The approval queue — the folded `.pulseos/approval-ledger.jsonl` (Phase
+   * 10). Read-only / advisory: an approval records a human's intent; it never
+   * releases or executes work. Empty when there is no local ledger.
+   */
+  approvals: ApprovalIntent[];
   /** Whether `events` came from the local runtime log or the fixture. */
   eventSource: EventSource;
   /** Whether Hub node liveness is real or from the fixture. */
@@ -54,6 +65,11 @@ function localEventLogPath(): string {
   return join(process.cwd(), ".pulseos", "events.jsonl");
 }
 
+/** The local approval ledger written by `pulse-approval` (git-ignored). */
+function approvalLedgerPath(): string {
+  return join(process.cwd(), ".pulseos", "approval-ledger.jsonl");
+}
+
 /**
  * Read the local runtime event log if it exists. Returns its raw content, or
  * `null` when there is no log (which triggers the fixture fallback). Read-only
@@ -65,6 +81,21 @@ function readLocalEventLog(): string | null {
     return existsSync(path) ? readFileSync(path, "utf8") : null;
   } catch {
     return null;
+  }
+}
+
+/**
+ * Read + fold the local approval ledger (Phase 10). Read-only and defensive —
+ * a missing or unreadable ledger yields an empty queue. PulseOS never writes
+ * the ledger; `pulse-approval` is the only writer and stays manual.
+ */
+function readApprovalLedger(): ApprovalIntent[] {
+  try {
+    const path = approvalLedgerPath();
+    if (!existsSync(path)) return [];
+    return deriveApprovalQueue(parseApprovalLedger(readFileSync(path, "utf8")).records);
+  } catch {
+    return [];
   }
 }
 
@@ -86,6 +117,7 @@ export function loadObserverPayload(): ObserverPayload {
     invalid: resolved.invalid,
     eventSource: resolved.eventSource,
     signals: [],
+    approvals: readApprovalLedger(),
     livenessSource: "fixture",
     generatedAt: new Date().toISOString(),
   };

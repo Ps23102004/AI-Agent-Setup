@@ -30,7 +30,8 @@ applied — `codex-review.md`).
 | `18-phase-8-advisory-visibility.md` | Phase 8 — research / local-LLM advisory visibility |
 | `19-phases-9-12-roadmap.md` | Phases 9–12 connected roadmap — notification → approval → action layer |
 | `20-phase-9-notification-only.md` | Phase 9 — notification-only readiness layer (mock notifier, dry-run CLI) |
-| `21-phase-10-12-boundaries.md` | Phases 10–12 spec — approval capture + controlled-action boundaries (docs-only) |
+| `21-phase-10-12-boundaries.md` | Phases 10–12 spec — approval capture + controlled-action boundaries |
+| `22-phase-10-approval-capture.md` | Phase 10 — approval capture ledger (ApprovalIntent, CLI, queue panel) |
 | `codex-review*.md` | The real Codex CLI architecture + roadmap reviews |
 | `events/` | `pulse-event.schema.json` + `sample-feed.jsonl` fixtures |
 
