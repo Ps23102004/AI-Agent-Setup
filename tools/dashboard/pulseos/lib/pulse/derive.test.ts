@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   deriveGraph,
+  deriveMemoryLinks,
   deriveSessionLedger,
   deriveStrandProgress,
   deriveTaskStatus,
@@ -21,6 +22,21 @@ const hub = JSON.parse(
 ) as HubState;
 
 const TASK = "task-2026-0517-helix-01";
+
+/** A synthetic event — minimal valid PulseEvent with overridable fields. */
+function ev(over: Partial<PulseEvent> & { seq: number }): PulseEvent {
+  return {
+    id: `evt-synthetic-${over.seq}`,
+    ts: "2026-05-18T00:00:00Z",
+    type: "agent.started",
+    task_id: "task-unregistered-x",
+    rail: "codex",
+    summary: "synthetic event",
+    severity: "info",
+    payload: {},
+    ...over,
+  };
+}
 
 describe("deriveTaskStatus", () => {
   it("derives `done` for the completed sample task", () => {
@@ -138,21 +154,6 @@ describe("mergeLiveness", () => {
 });
 
 describe("deriveSessionLedger", () => {
-  /** A synthetic event — minimal valid PulseEvent with overridable fields. */
-  function ev(over: Partial<PulseEvent> & { seq: number }): PulseEvent {
-    return {
-      id: `evt-synthetic-${over.seq}`,
-      ts: "2026-05-18T00:00:00Z",
-      type: "agent.started",
-      task_id: "task-unregistered-x",
-      rail: "codex",
-      summary: "synthetic event",
-      severity: "info",
-      payload: {},
-      ...over,
-    };
-  }
-
   it("derives one entry per distinct task_id — fixture has a single run", () => {
     const ledger = deriveSessionLedger(hub, events);
     expect(ledger).toHaveLength(1);
@@ -207,5 +208,60 @@ describe("deriveSessionLedger", () => {
 
   it("returns an empty ledger when there are no events", () => {
     expect(deriveSessionLedger(hub, [])).toEqual([]);
+  });
+});
+
+describe("deriveMemoryLinks", () => {
+  it("marks a run with a memory.updated event as logged, with its note", () => {
+    const [link] = deriveMemoryLinks(hub, events);
+    expect(link.status).toBe("logged");
+    expect(link.note).toBe("04 - Project Helix/sol/Journal.md");
+    expect(link.memoryEventCount).toBe(1);
+    expect(link.lastMemoryTs).toBe("2026-05-17T09:40:05Z");
+  });
+
+  it("flags a finished run with no memory.updated event as missing", () => {
+    const noLog = events.filter((e) => e.type !== "memory.updated");
+    const [link] = deriveMemoryLinks(hub, noLog);
+    expect(link.status).toBe("missing");
+    expect(link.memoryEventCount).toBe(0);
+    expect(link.lastMemoryTs).toBeNull();
+  });
+
+  it("treats an active, unlogged run as pending — a log is not yet expected", () => {
+    const running = [
+      ev({ seq: 0, type: "task.created", task_id: "task-run", rail: "claude" }),
+      ev({ seq: 1, type: "claude.execution.started", task_id: "task-run", rail: "claude" }),
+    ];
+    const [link] = deriveMemoryLinks(hub, running);
+    expect(link.status).toBe("pending");
+    expect(link.note).toBeNull(); // task absent from the Hub registry
+  });
+
+  it("orders missing runs ahead of pending, and pending ahead of logged", () => {
+    const missing = ev({
+      seq: 50,
+      type: "task.completed",
+      task_id: "task-missing",
+      rail: "claude",
+      payload: { result: "done" },
+    });
+    const pending = ev({ seq: 60, type: "agent.started", task_id: "task-pending", rail: "codex" });
+    const links = deriveMemoryLinks(hub, [...events, missing, pending]);
+    expect(links.map((l) => l.status)).toEqual(["missing", "pending", "logged"]);
+  });
+
+  it("counts every memory.updated event for a task", () => {
+    const twice = [
+      ev({ seq: 0, type: "memory.updated", task_id: "task-m", rail: "memory" }),
+      ev({ seq: 1, type: "memory.updated", task_id: "task-m", rail: "memory" }),
+    ];
+    const [link] = deriveMemoryLinks(hub, twice);
+    expect(link.status).toBe("logged");
+    expect(link.memoryEventCount).toBe(2);
+  });
+
+  it("returns no links when there are no events", () => {
+    expect(deriveMemoryLinks(hub, [])).toEqual([]);
   });
 });

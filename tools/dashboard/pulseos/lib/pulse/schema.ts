@@ -237,3 +237,31 @@ export interface SessionLedgerEntry {
    */
   missingCheckpoints: string[];
 }
+
+// ── Memory links ────────────────────────────────────────────────────────────
+
+/**
+ * A run's Obsidian memory-logging state, per the "update Obsidian after major
+ * work" discipline:
+ * - `logged`  — at least one `memory.updated` event was recorded.
+ * - `missing` — the run is finished (done/failed) but nothing was logged.
+ * - `pending` — the run is still active; a memory log is not yet expected.
+ */
+export type MemoryLogStatus = "logged" | "missing" | "pending";
+
+/**
+ * Links one run to its Obsidian memory: the Hub note it is associated with and
+ * whether the work has been logged. Derived, read-only — PulseOS never writes
+ * the vault and never emits a `memory.updated` event itself.
+ */
+export interface MemoryLink {
+  taskId: string;
+  title: string;
+  /** The Hub task's linked Obsidian note (relative vault path), or null. */
+  note: string | null;
+  /** Count of `memory.updated` events emitted for this task. */
+  memoryEventCount: number;
+  /** Timestamp of the most-recent `memory.updated` event, or null. */
+  lastMemoryTs: string | null;
+  status: MemoryLogStatus;
+}

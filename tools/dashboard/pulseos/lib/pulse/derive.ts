@@ -12,6 +12,8 @@ import {
   type HubState,
   type LivenessInfo,
   type PulseEvent,
+  type MemoryLink,
+  type MemoryLogStatus,
   type PulseGraph,
   type PulseRail,
   type SessionLedgerEntry,
@@ -445,5 +447,65 @@ export function deriveSessionLedger(
     const bFinished = FINISHED_STATUSES.has(b.status) ? 1 : 0;
     if (aFinished !== bFinished) return aFinished - bFinished;
     return b.lastTs.localeCompare(a.lastTs);
+  });
+}
+
+// ── Memory links ────────────────────────────────────────────────────────────
+
+/** Sort weight per memory-log status — runs needing attention come first. */
+const MEMORY_STATUS_ORDER: Record<MemoryLogStatus, number> = {
+  missing: 0,
+  pending: 1,
+  logged: 2,
+};
+
+/**
+ * Derive each run's Obsidian memory-logging state — one `MemoryLink` per
+ * distinct `task_id` in the event log. Pure: a function of Hub state + the
+ * event log, no I/O.
+ *
+ * This makes the "update Obsidian after major work" discipline observable: a
+ * finished run with no `memory.updated` event is flagged `missing`. It is a
+ * read-only signal — PulseOS never writes the vault and never emits the
+ * `memory.updated` event on the operator's behalf.
+ *
+ * Entries are ordered missing-first (needs attention), then pending, then
+ * logged; ties broken by task id.
+ */
+export function deriveMemoryLinks(hub: HubState, events: PulseEvent[]): MemoryLink[] {
+  const byTask = new Map<string, PulseEvent[]>();
+  for (const e of events) {
+    const list = byTask.get(e.task_id);
+    if (list) list.push(e);
+    else byTask.set(e.task_id, [e]);
+  }
+
+  const links: MemoryLink[] = [];
+  for (const [taskId, taskEvents] of byTask) {
+    const memoryEvents = taskEvents
+      .filter((e) => e.type === "memory.updated")
+      .sort((a, b) => a.seq - b.seq);
+    const hubTask = hub.tasks.find((t) => t.id === taskId);
+    const finished = FINISHED_STATUSES.has(deriveTaskStatus(taskId, events));
+
+    let status: MemoryLogStatus;
+    if (memoryEvents.length > 0) status = "logged";
+    else if (finished) status = "missing";
+    else status = "pending";
+
+    links.push({
+      taskId,
+      title: hubTask?.title ?? taskId,
+      note: hubTask?.obsidian_note ?? null,
+      memoryEventCount: memoryEvents.length,
+      lastMemoryTs:
+        memoryEvents.length > 0 ? memoryEvents[memoryEvents.length - 1].ts : null,
+      status,
+    });
+  }
+
+  return links.sort((a, b) => {
+    const byStatus = MEMORY_STATUS_ORDER[a.status] - MEMORY_STATUS_ORDER[b.status];
+    return byStatus !== 0 ? byStatus : a.taskId.localeCompare(b.taskId);
   });
 }
