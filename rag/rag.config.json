@@ -1,0 +1,16 @@
+{
+  "$comment": "AI-OS RAG memory layer config (Phase 3). Read-only — the engine never writes to the vault. Only the allowlisted folders are indexed.",
+  "vaultPath": "/Users/parthsingh/AI-Brain/Obsidian-Vault",
+  "allowFolders": ["05 - AI Workflow", "06 - AI Setup", "07 - Wiki"],
+  "excludeFolders": [".obsidian", ".trash", ".git", "node_modules", ".smart-env", "private", "Personal"],
+  "cacheDir": ".cache",
+  "embeddings": {
+    "enabled": false,
+    "model": "nomic-embed-text",
+    "ollamaUrl": "http://localhost:11434",
+    "note": "Lexical + graph + corrective retrieval works with embeddings disabled. Enable to add a dense-vector retriever (RAG v2); `rag index --embeddings` then computes vectors via Ollama."
+  },
+  "corrective": { "minConfidence": 0.28 },
+  "bm25": { "k1": 1.5, "b": 0.75 },
+  "freshnessStaleDays": 120
+}

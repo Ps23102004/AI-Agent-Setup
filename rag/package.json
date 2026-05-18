@@ -1,0 +1,18 @@
+{
+  "name": "ai-os-rag",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AI-OS read-only RAG memory layer (Phase 3) — Obsidian indexing + hybrid/graph/corrective retrieval. Read-only: never writes to the vault.",
+  "type": "module",
+  "bin": {
+    "rag": "./dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "test": "node --test dist/rag.test.js"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.7",
+    "typescript": "^5.7.3"
+  }
+}
