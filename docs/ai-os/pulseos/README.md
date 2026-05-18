@@ -35,6 +35,7 @@ applied — `codex-review.md`).
 | `23-phase-11-action-gateway-design.md` | Phase 11 — controlled action gateway design (ActionRequest/Result, allowlist registry) |
 | `24-phase-12-safe-execution-prototype.md` | Phase 12 — safe action execution prototype (gateway executor, 3 no-op demo actions) |
 | `25-phase-1-12-checkpoint.md` | Phase 1–12 stable checkpoint — architecture, capabilities, risks, rollback |
+| `26-final-safe-checkpoint.md` | Final safe checkpoint & readiness review — complete vs mock vs blocked, next real phase |
 | `codex-review*.md` | The real Codex CLI architecture + roadmap reviews |
 | `events/` | `pulse-event.schema.json` + `sample-feed.jsonl` fixtures |
 
