@@ -25,6 +25,16 @@ export const PULSE_RAILS = [
 ] as const;
 export type PulseRail = (typeof PULSE_RAILS)[number];
 
+/**
+ * The advisory rails — `research` (ChatGPT/Gemini/Grok) and `local-llm`
+ * (Ollama). Their events are **advisory only**: never a verified fact, never
+ * an approval, never authority to act. PulseOS *displays* these events if the
+ * operator manually emits them — it never calls a research provider or a local
+ * model itself (`04-agent-rails.md`).
+ */
+export const ADVISORY_RAILS = ["research", "local-llm"] as const;
+export type AdvisoryRail = (typeof ADVISORY_RAILS)[number];
+
 /** The 15 PulseOS event types. */
 export const PULSE_EVENT_TYPES = [
   "task.created",

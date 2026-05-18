@@ -7,6 +7,7 @@
  */
 
 import {
+  ADVISORY_RAILS,
   type GraphEdge,
   type GraphNode,
   type HubState,
@@ -508,4 +509,26 @@ export function deriveMemoryLinks(hub: HubState, events: PulseEvent[]): MemoryLi
     const byStatus = MEMORY_STATUS_ORDER[a.status] - MEMORY_STATUS_ORDER[b.status];
     return byStatus !== 0 ? byStatus : a.taskId.localeCompare(b.taskId);
   });
+}
+
+// ── Advisory events ─────────────────────────────────────────────────────────
+
+const ADVISORY_RAIL_SET: ReadonlySet<string> = new Set(ADVISORY_RAILS);
+
+/** Whether a rail carries advisory-only events (`research` / `local-llm`). */
+export function isAdvisoryRail(rail: string): boolean {
+  return ADVISORY_RAIL_SET.has(rail);
+}
+
+/**
+ * Pick out the advisory events — those on the `research` or `local-llm` rail —
+ * newest-first. Pure.
+ *
+ * PulseOS *displays* these events if the operator manually emits them; it
+ * never calls a research provider (ChatGPT/Gemini/Grok) or a local model
+ * (Ollama). An advisory event is never a verified fact, an approval, or
+ * authority to act — it is one input, shown as such.
+ */
+export function deriveAdvisoryEvents(events: PulseEvent[]): PulseEvent[] {
+  return events.filter((e) => isAdvisoryRail(e.rail)).sort((a, b) => b.seq - a.seq);
 }

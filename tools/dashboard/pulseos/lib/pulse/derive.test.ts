@@ -3,11 +3,13 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import {
+  deriveAdvisoryEvents,
   deriveGraph,
   deriveMemoryLinks,
   deriveSessionLedger,
   deriveStrandProgress,
   deriveTaskStatus,
+  isAdvisoryRail,
   mergeLiveness,
   strandForProject,
 } from "./derive";
@@ -263,5 +265,31 @@ describe("deriveMemoryLinks", () => {
 
   it("returns no links when there are no events", () => {
     expect(deriveMemoryLinks(hub, [])).toEqual([]);
+  });
+});
+
+describe("deriveAdvisoryEvents / isAdvisoryRail", () => {
+  it("classifies the research and local-llm rails as advisory", () => {
+    expect(isAdvisoryRail("research")).toBe(true);
+    expect(isAdvisoryRail("local-llm")).toBe(true);
+  });
+
+  it("classifies operator and tool rails as not advisory", () => {
+    for (const rail of ["codex", "claude", "gitnexus", "memory", "validation", "dashboard"]) {
+      expect(isAdvisoryRail(rail)).toBe(false);
+    }
+  });
+
+  it("finds no advisory events in the fixture", () => {
+    expect(deriveAdvisoryEvents(events)).toEqual([]);
+  });
+
+  it("returns research and local-llm events newest-first, excluding other rails", () => {
+    const mixed = [
+      ev({ seq: 0, type: "agent.message", task_id: "t", rail: "research" }),
+      ev({ seq: 1, type: "claude.execution.started", task_id: "t", rail: "claude" }),
+      ev({ seq: 2, type: "agent.message", task_id: "t", rail: "local-llm" }),
+    ];
+    expect(deriveAdvisoryEvents(mixed).map((e) => e.rail)).toEqual(["local-llm", "research"]);
   });
 });
