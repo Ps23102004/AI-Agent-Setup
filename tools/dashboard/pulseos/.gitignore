@@ -9,6 +9,10 @@ out/
 next-env.d.ts
 *.tsbuildinfo
 
+# PulseOS runtime telemetry log — local, non-authoritative, disposable.
+# Never commit runtime event logs (see docs/ai-os/governance/pulseos-telemetry-exception.md).
+.pulseos/
+
 # local env / secrets — never commit credentials
 .env
 .env.local

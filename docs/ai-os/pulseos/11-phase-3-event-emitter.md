@@ -6,9 +6,8 @@ workflow *emit* `PulseEvent`s as it works. This is the plan only.
 - **Builds on:** Phase 1 (Observer) + Phase 2 (real liveness + signals).
 - **Reviewed:** real Codex CLI — verdict **MODIFY**; the 5 required changes are
   applied here (`codex-review-phase-3.md`).
-- **Status:** PLAN — not implemented. Phase 3 introduces the **first write**
-  in the PulseOS line; it must not be built until Parth signs the §2
-  telemetry exception.
+- **Status:** §2 exception **SIGNED 2026-05-18**. **Slice 1 (the emitter) is
+  implemented**; Slices 2–3 (ingestion, protocol) await an explicit go-ahead.
 - **Date:** 2026-05-18.
 
 ## 1. The gap
@@ -44,9 +43,11 @@ must stop immediately — the moment any emitted event causes work to start, an
 approval to be granted, a tool to run, a notification to send, another event
 to emit, memory to mutate, or an agent to change behaviour automatically.
 
-Until Parth signs this exception, Phase 3 is not built and only §1–§2 stand.
+**Signed: 2026-05-18 by Parth.** The signed governance record lives at
+`../governance/pulseos-telemetry-exception.md`. Slice 1 (the emitter) proceeds
+within the §6 bounds; Slices 2–3 still need an explicit go-ahead.
 
-## 3. Design — *if* the exception is signed
+## 3. Design — *as built in Slice 1*
 
 - **The log** — a separate append-only JSONL at
   `tools/dashboard/pulseos/.pulseos/events.jsonl`: **local, git-ignored,
@@ -123,25 +124,26 @@ implementation.
 
 ## 8. Slices — *if* approved
 
-1. **Emitter only.** `pulse-emit` (hardcoded destination, schema + non-imperative
-   validation, one-line append, size/count cap, no external effects); add
-   `.pulseos/` to `.gitignore`; the governance record (§2) written into the
-   governance docs. **Tests:** malformed events fail, exactly one line appends,
-   oversized logs are capped/rotated, no path other than the hardcoded log can
-   be written. **No dashboard ingestion in this slice.**
-2. **Ingestion.** Only after slice 1 is tested: `PulseObserverSource` reads
+1. **Emitter only — DONE.** `scripts/pulse-emit.mjs` (hardcoded destination,
+   schema + non-imperative validation, one-line append, count cap, no external
+   effects); `.pulseos/` added to `.gitignore`; the governance record at
+   `../governance/pulseos-telemetry-exception.md`. Tests in
+   `scripts/pulse-emit.test.ts` (12) cover vocabulary parity, malformed
+   rejection, non-imperative rejection, single-line append, cap, and path
+   confinement. No dashboard ingestion in this slice.
+2. **Ingestion** — *next, on go-ahead.* `PulseObserverSource` reads
    `.pulseos/events.jsonl` with fixture fallback; the Observer renders real
    events.
-3. **Protocol + proof.** The emission-protocol doc; optionally one real session
-   emits its own events end-to-end.
+3. **Protocol + proof** — the emission-protocol doc; optionally one real
+   session emits its own events end-to-end.
 
-## 9. Open decisions for Parth
+## 9. Open decisions for Parth — resolved
 
-| # | Decision |
-|---|----------|
-| 1 | **Sign the §2 operator-local telemetry exception?** Until signed, Phase 3 is not built. |
-| 2 | Retention — event-count cap, size cap, or rotation? (and the limit) |
-| 3 | Does `pulse-emit` live in `bin/` or inside the `pulseos` package? |
+| # | Decision | Resolution |
+|---|----------|------------|
+| 1 | The §2 operator-local telemetry exception | **SIGNED 2026-05-18 by Parth** |
+| 2 | Retention | **count cap — most-recent 2000 events** (`MAX_EVENTS` in `pulse-emit.mjs`) |
+| 3 | `pulse-emit` location | **the `pulseos` package** — `scripts/pulse-emit.mjs`, to reuse the event vocabulary |
 
 Log location is **resolved**: local + git-ignored (Codex — runtime logs must
 never be committed). Emission is **resolved**: always an explicit manual
