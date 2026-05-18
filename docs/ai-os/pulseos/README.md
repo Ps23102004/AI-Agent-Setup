@@ -32,6 +32,7 @@ applied — `codex-review.md`).
 | `20-phase-9-notification-only.md` | Phase 9 — notification-only readiness layer (mock notifier, dry-run CLI) |
 | `21-phase-10-12-boundaries.md` | Phases 10–12 spec — approval capture + controlled-action boundaries |
 | `22-phase-10-approval-capture.md` | Phase 10 — approval capture ledger (ApprovalIntent, CLI, queue panel) |
+| `23-phase-11-action-gateway-design.md` | Phase 11 — controlled action gateway design (ActionRequest/Result, allowlist registry) |
 | `codex-review*.md` | The real Codex CLI architecture + roadmap reviews |
 | `events/` | `pulse-event.schema.json` + `sample-feed.jsonl` fixtures |
 
