@@ -4,9 +4,15 @@ import { fileURLToPath } from "node:url";
 
 import { afterEach, describe, expect, it } from "vitest";
 
-import { PULSE_EVENT_TYPES, PULSE_RAILS, PULSE_SEVERITIES } from "../lib/pulse/schema";
+import {
+  FORBIDDEN_PAYLOAD_KEYS as SCHEMA_FORBIDDEN_KEYS,
+  PULSE_EVENT_TYPES,
+  PULSE_RAILS,
+  PULSE_SEVERITIES,
+} from "../lib/pulse/schema";
 import {
   EVENT_TYPES,
+  FORBIDDEN_PAYLOAD_KEYS,
   LOG_DIR,
   RAILS,
   SEVERITIES,
@@ -54,6 +60,12 @@ describe("event vocabulary parity", () => {
     expect([...EVENT_TYPES].sort()).toEqual([...PULSE_EVENT_TYPES].sort());
     expect([...RAILS].sort()).toEqual([...PULSE_RAILS].sort());
     expect([...SEVERITIES].sort()).toEqual([...PULSE_SEVERITIES].sort());
+  });
+
+  it("emitter FORBIDDEN_PAYLOAD_KEYS matches the canonical list in schema.ts", () => {
+    // The reader and the emitter must reject the same imperative/authority/
+    // secret keys — drift would open a one-sided gap in the guard.
+    expect([...FORBIDDEN_PAYLOAD_KEYS].sort()).toEqual([...SCHEMA_FORBIDDEN_KEYS].sort());
   });
 });
 
