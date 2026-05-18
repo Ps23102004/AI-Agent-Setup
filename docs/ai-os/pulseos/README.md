@@ -24,6 +24,7 @@ applied — `codex-review.md`).
 | `12-emission-protocol.md` | The manual emission protocol for `pulse-emit` |
 | `13-next-session-roadmap.md` | Handoff runbook for Phases 4–8 |
 | `14-phase-4-session-ledger.md` | Phase 4 — the session ledger / current-run view |
+| `15-phase-5-memory-links.md` | Phase 5 — Obsidian memory links / logging discipline |
 | `codex-review*.md` | The real Codex CLI architecture + roadmap reviews |
 | `events/` | `pulse-event.schema.json` + `sample-feed.jsonl` fixtures |
 
