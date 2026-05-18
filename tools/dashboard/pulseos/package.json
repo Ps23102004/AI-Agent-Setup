@@ -8,7 +8,8 @@
     "build": "next build",
     "start": "next start -p 4317",
     "test": "vitest run",
-    "emit": "node scripts/pulse-emit.mjs"
+    "emit": "node scripts/pulse-emit.mjs",
+    "notify": "node scripts/pulse-notify.mjs"
   },
   "dependencies": {
     "clsx": "^2.1.1",

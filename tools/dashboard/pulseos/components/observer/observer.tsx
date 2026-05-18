@@ -9,6 +9,7 @@ import { DetailPanel } from "@/components/observer/detail-panel";
 import { EventFeed } from "@/components/observer/event-feed";
 import { MemoryLinks } from "@/components/observer/memory-links";
 import { NodeGraph } from "@/components/observer/node-graph";
+import { NotificationReadiness } from "@/components/observer/notification-readiness";
 import { RailAudit } from "@/components/observer/rail-audit";
 import { SessionLedger } from "@/components/observer/session-ledger";
 import { SignalsStrip } from "@/components/observer/signals-strip";
@@ -20,6 +21,7 @@ import {
   deriveStrandProgress,
   strandForProject,
 } from "@/lib/pulse/derive";
+import { deriveNotifications } from "@/lib/pulse/notify";
 import type {
   EventSource,
   HubState,
@@ -107,6 +109,7 @@ export function Observer({
   const ledger = deriveSessionLedger(hub, events);
   const memoryLinks = deriveMemoryLinks(hub, events);
   const advisoryEvents = deriveAdvisoryEvents(events);
+  const notifications = deriveNotifications(events);
 
   return (
     <div className="mx-auto max-w-7xl px-6 pt-5">
@@ -139,6 +142,10 @@ export function Observer({
 
       <div className="mt-4">
         <AdvisoryFeed events={advisoryEvents} />
+      </div>
+
+      <div className="mt-4">
+        <NotificationReadiness notifications={notifications} />
       </div>
 
       <div className="mt-4 grid gap-4 lg:grid-cols-3">

@@ -29,6 +29,7 @@ applied — `codex-review.md`).
 | `17-phase-7-tool-inventory.md` | Phase 7 — read-only tool-inventory expansion (Octogent signal) |
 | `18-phase-8-advisory-visibility.md` | Phase 8 — research / local-LLM advisory visibility |
 | `19-phases-9-12-roadmap.md` | Phases 9–12 connected roadmap — notification → approval → action layer |
+| `20-phase-9-notification-only.md` | Phase 9 — notification-only readiness layer (mock notifier, dry-run CLI) |
 | `codex-review*.md` | The real Codex CLI architecture + roadmap reviews |
 | `events/` | `pulse-event.schema.json` + `sample-feed.jsonl` fixtures |
 
