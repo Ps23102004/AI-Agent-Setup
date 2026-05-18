@@ -7,6 +7,7 @@ import { Eye, ShieldCheck } from "lucide-react";
 import { ActionResults } from "@/components/observer/action-results";
 import { AdvisoryFeed } from "@/components/observer/advisory-feed";
 import { ApprovalStatus } from "@/components/observer/approval-status";
+import { CouncilRoles } from "@/components/observer/council-roles";
 import { CouncilTimeline } from "@/components/observer/council-timeline";
 import { DetailPanel } from "@/components/observer/detail-panel";
 import { EventFeed } from "@/components/observer/event-feed";
@@ -167,6 +168,10 @@ export function Observer({
 
       <div className="mt-4">
         <NotificationTransport />
+      </div>
+
+      <div className="mt-4">
+        <CouncilRoles />
       </div>
 
       <div className="mt-4">
