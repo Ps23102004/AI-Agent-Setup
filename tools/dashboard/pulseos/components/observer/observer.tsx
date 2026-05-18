@@ -16,6 +16,7 @@ import { ModelRuns } from "@/components/observer/model-runs";
 import { NodeGraph } from "@/components/observer/node-graph";
 import { NotificationReadiness } from "@/components/observer/notification-readiness";
 import { NotificationTransport } from "@/components/observer/notification-transport";
+import { PhoneSends } from "@/components/observer/phone-sends";
 import { RailAudit } from "@/components/observer/rail-audit";
 import { SessionLedger } from "@/components/observer/session-ledger";
 import { SignalsStrip } from "@/components/observer/signals-strip";
@@ -32,6 +33,7 @@ import type { ApprovalIntent } from "@/lib/pulse/approvals";
 import type { CouncilRun } from "@/lib/pulse/council";
 import type { ModelInvocation } from "@/lib/pulse/model-adapter";
 import { deriveNotifications } from "@/lib/pulse/notify";
+import type { PhoneSendRecord } from "@/lib/pulse/phone-dispatch";
 import type {
   EventSource,
   HubState,
@@ -100,6 +102,7 @@ export function Observer({
   actionResults,
   councilRuns,
   modelInvocations,
+  phoneSends,
   eventSource,
   livenessSource,
 }: {
@@ -112,6 +115,7 @@ export function Observer({
   actionResults: ActionResult[];
   councilRuns: CouncilRun[];
   modelInvocations: ModelInvocation[];
+  phoneSends: PhoneSendRecord[];
   eventSource: EventSource;
   livenessSource: LivenessSource;
 }) {
@@ -168,6 +172,10 @@ export function Observer({
 
       <div className="mt-4">
         <NotificationTransport />
+      </div>
+
+      <div className="mt-4">
+        <PhoneSends sends={phoneSends} />
       </div>
 
       <div className="mt-4">

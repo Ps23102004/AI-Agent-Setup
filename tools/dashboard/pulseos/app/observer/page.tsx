@@ -36,6 +36,7 @@ export default async function ObserverPage() {
     actionResults,
     councilRuns,
     modelInvocations,
+    phoneSends,
     eventSource,
     livenessSource,
   } = await loadObserverPayloadLive();
@@ -54,6 +55,7 @@ export default async function ObserverPage() {
         actionResults={actionResults}
         councilRuns={councilRuns}
         modelInvocations={modelInvocations}
+        phoneSends={phoneSends}
         eventSource={eventSource}
         livenessSource={livenessSource}
       />

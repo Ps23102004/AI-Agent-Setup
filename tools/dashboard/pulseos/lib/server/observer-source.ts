@@ -28,6 +28,7 @@ import {
 import { parseCouncilLog, validateCouncilRun, type CouncilRun } from "@/lib/pulse/council";
 import { mergeLiveness } from "@/lib/pulse/derive";
 import { parseInvocationLog, type ModelInvocation } from "@/lib/pulse/model-adapter";
+import { parsePhoneSendLog, type PhoneSendRecord } from "@/lib/pulse/phone-dispatch";
 import type {
   EventSource,
   HubState,
@@ -73,6 +74,13 @@ export interface ObserverPayload {
    * display: PulseOS shows invocations; the dashboard calls no model.
    */
   modelInvocations: ModelInvocation[];
+  /**
+   * The outbound phone-send log (Phase 17) — `.pulseos/phone-sends.jsonl`,
+   * newest-first. Each `PhoneSendRecord` is an append-only dry-run audit entry
+   * for one outbound workflow notification. Read-only display: nothing was
+   * transmitted; the dashboard has no inbound surface.
+   */
+  phoneSends: PhoneSendRecord[];
   /** Whether `events` came from the local runtime log or the fixture. */
   eventSource: EventSource;
   /** Whether Hub node liveness is real or from the fixture. */
@@ -125,6 +133,26 @@ function readModelInvocations(): ModelInvocation[] {
     const path = modelInvocationsPath();
     if (!existsSync(path)) return [];
     return parseInvocationLog(readFileSync(path, "utf8")).reverse();
+  } catch {
+    return [];
+  }
+}
+
+/** The local phone-send log written by `pulse-phone` (git-ignored). */
+function phoneSendsPath(): string {
+  return join(process.cwd(), ".pulseos", "phone-sends.jsonl");
+}
+
+/**
+ * Read the local outbound phone-send log (Phase 17), newest-first. Read-only
+ * and defensive — a missing or unreadable log yields an empty list. PulseOS
+ * never writes this log; `pulse-phone` is the only writer and stays manual.
+ */
+function readPhoneSends(): PhoneSendRecord[] {
+  try {
+    const path = phoneSendsPath();
+    if (!existsSync(path)) return [];
+    return parsePhoneSendLog(readFileSync(path, "utf8")).reverse();
   } catch {
     return [];
   }
@@ -228,6 +256,7 @@ export function loadObserverPayload(): ObserverPayload {
     actionResults: readActionResults(),
     councilRuns: readCouncilRuns(),
     modelInvocations: readModelInvocations(),
+    phoneSends: readPhoneSends(),
     livenessSource: "fixture",
     generatedAt: new Date().toISOString(),
   };
