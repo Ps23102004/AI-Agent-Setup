@@ -11,6 +11,7 @@ import { CouncilTimeline } from "@/components/observer/council-timeline";
 import { DetailPanel } from "@/components/observer/detail-panel";
 import { EventFeed } from "@/components/observer/event-feed";
 import { MemoryLinks } from "@/components/observer/memory-links";
+import { ModelRuns } from "@/components/observer/model-runs";
 import { NodeGraph } from "@/components/observer/node-graph";
 import { NotificationReadiness } from "@/components/observer/notification-readiness";
 import { NotificationTransport } from "@/components/observer/notification-transport";
@@ -28,6 +29,7 @@ import {
 import type { ActionResult } from "@/lib/pulse/actions";
 import type { ApprovalIntent } from "@/lib/pulse/approvals";
 import type { CouncilRun } from "@/lib/pulse/council";
+import type { ModelInvocation } from "@/lib/pulse/model-adapter";
 import { deriveNotifications } from "@/lib/pulse/notify";
 import type {
   EventSource,
@@ -96,6 +98,7 @@ export function Observer({
   approvals,
   actionResults,
   councilRuns,
+  modelInvocations,
   eventSource,
   livenessSource,
 }: {
@@ -107,6 +110,7 @@ export function Observer({
   approvals: ApprovalIntent[];
   actionResults: ActionResult[];
   councilRuns: CouncilRun[];
+  modelInvocations: ModelInvocation[];
   eventSource: EventSource;
   livenessSource: LivenessSource;
 }) {
@@ -167,6 +171,10 @@ export function Observer({
 
       <div className="mt-4">
         <CouncilTimeline runs={councilRuns} />
+      </div>
+
+      <div className="mt-4">
+        <ModelRuns invocations={modelInvocations} />
       </div>
 
       <div className="mt-4">

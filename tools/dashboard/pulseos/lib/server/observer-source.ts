@@ -27,6 +27,7 @@ import {
 } from "@/lib/pulse/approvals";
 import { parseCouncilLog, validateCouncilRun, type CouncilRun } from "@/lib/pulse/council";
 import { mergeLiveness } from "@/lib/pulse/derive";
+import { parseInvocationLog, type ModelInvocation } from "@/lib/pulse/model-adapter";
 import type {
   EventSource,
   HubState,
@@ -65,6 +66,13 @@ export interface ObserverPayload {
    * work. Read-only display only.
    */
   councilRuns: CouncilRun[];
+  /**
+   * The local-model invocation log (Phase 15) — `.pulseos/model-invocations.jsonl`,
+   * newest-first. Each `ModelInvocation` is an append-only ADVISORY record of one
+   * bounded Ollama call written by the manual `pulse-model` CLI. Read-only
+   * display: PulseOS shows invocations; the dashboard calls no model.
+   */
+  modelInvocations: ModelInvocation[];
   /** Whether `events` came from the local runtime log or the fixture. */
   eventSource: EventSource;
   /** Whether Hub node liveness is real or from the fixture. */
@@ -100,6 +108,26 @@ function councilLogPath(): string {
 /** The curated council-run fixture — the fallback when there is no local log. */
 function councilFixturePath(): string {
   return join(fixturesDir(), "council-runs.json");
+}
+
+/** The local model-invocation log written by `pulse-model` (git-ignored). */
+function modelInvocationsPath(): string {
+  return join(process.cwd(), ".pulseos", "model-invocations.jsonl");
+}
+
+/**
+ * Read the local model-invocation log (Phase 15), newest-first. Read-only and
+ * defensive — a missing or unreadable log yields an empty list. PulseOS never
+ * writes this log; `pulse-model` is the only writer and stays manual.
+ */
+function readModelInvocations(): ModelInvocation[] {
+  try {
+    const path = modelInvocationsPath();
+    if (!existsSync(path)) return [];
+    return parseInvocationLog(readFileSync(path, "utf8")).reverse();
+  } catch {
+    return [];
+  }
 }
 
 /**
@@ -199,6 +227,7 @@ export function loadObserverPayload(): ObserverPayload {
     approvals: readApprovalLedger(),
     actionResults: readActionResults(),
     councilRuns: readCouncilRuns(),
+    modelInvocations: readModelInvocations(),
     livenessSource: "fixture",
     generatedAt: new Date().toISOString(),
   };
