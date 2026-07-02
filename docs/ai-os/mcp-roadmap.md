@@ -9,7 +9,7 @@ Without MCP, every agent↔tool integration is bespoke. MCP gives a uniform,
 typed contract: a server exposes named tools with declared inputs/outputs, and
 any MCP-capable agent (Claude Code and others) calls them through one protocol.
 For the AI OS, MCP is the seam between agents and GitNexus, Obsidian, PulseCore,
-the local LLMs, OpenClaw, RuFlo, and Octogent.
+the local LLMs, Hermes (OpenClaw), RuFlo, and Octogent.
 
 ## Capability classes
 
@@ -32,7 +32,7 @@ A server never advances a class without satisfying its phase's safety gate.
 | `obsidian-memory` | Obsidian vault | 2D / 3 | 7 (governed note writes) |
 | `pulsecore-status` | PulseCore graph | 2D | — (PulseCore stays read-only) |
 | `local-llm-router` | Ollama models | 2D / 4 | 4 (advisory delegation) |
-| `openclaw-status` | OpenClaw gateway | 2D / 10 | 10 (governed IO) |
+| `openclaw-status` | Hermes (OpenClaw) gateway | 2D / 10 | 10 (governed IO) |
 | `ruflo-status` | RuFlo telemetry | 2D / 8 | 8 (governed swarm exec) |
 | `octogent-status` | Octogent specialists | 2D / 9 | 9 (governed sessions) |
 
@@ -46,7 +46,7 @@ A server never advances a class without satisfying its phase's safety gate.
   with tests that mutation attempts fail closed.
 - **Phase 6 — Action-Layer Safety Model** — required before any action server.
 - **Phase 7 — limited action servers** — narrow, approved, audited mutations.
-- **Phases 8–10** — RuFlo / Octogent / OpenClaw action capability, each gated
+- **Phases 8–10** — RuFlo / Octogent / Hermes (OpenClaw) action capability, each gated
   behind Phase 6.
 
 ## Safety

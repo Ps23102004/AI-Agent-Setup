@@ -17,7 +17,7 @@ function str(v: unknown): string | undefined {
 export function ServiceLinks({ config }: { config: PulseConfig }) {
   const s = config.services ?? {};
   const links: ServiceLink[] = [
-    { label: "OpenClaw Control UI", url: str(s.openclaw?.controlUi), hint: "Local gateway" },
+    { label: "Hermes Control UI", url: str(s.openclaw?.controlUi), hint: "Local gateway (OpenClaw)" },
     { label: "Ollama API", url: str(s.ollama?.baseUrl), hint: "Local LLM endpoint" },
     { label: "AI Maestro", url: str(s.aiMaestro?.url), hint: "Vendored agent dashboard" },
     { label: "Octogent Web", url: str(s.octogent?.webUrl), hint: "Agent control surface" },

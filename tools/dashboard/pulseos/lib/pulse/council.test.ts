@@ -80,8 +80,8 @@ function feedback(overrides: Partial<LocalModelFeedback> = {}): LocalModelFeedba
 }
 
 describe("council vocabularies — separate from the PulseEvent schema", () => {
-  it("defines 13 rails, 6 event types, 9 task kinds", () => {
-    expect(COUNCIL_RAILS).toHaveLength(13);
+  it("defines 14 rails, 6 event types, 9 task kinds", () => {
+    expect(COUNCIL_RAILS).toHaveLength(14);
     expect(COUNCIL_EVENT_TYPES).toHaveLength(6);
     expect(COUNCIL_TASK_KINDS).toHaveLength(9);
   });
@@ -133,6 +133,8 @@ describe("council vocabularies — separate from the PulseEvent schema", () => {
     expect(COUNCIL_RAIL_INFO.gemini.availability).toBe("env-configured");
     expect(COUNCIL_RAIL_INFO.grok.availability).toBe("env-configured");
     expect(COUNCIL_RAIL_INFO.codex.availability).toBe("available");
+    // GLM was newly registered (2026-07-02) with no API key set yet.
+    expect(COUNCIL_RAIL_INFO.glm.availability).toBe("planned");
   });
 });
 

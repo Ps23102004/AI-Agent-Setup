@@ -183,7 +183,7 @@ When the workflow finishes, print:
 | Plan / review | **Codex** | Binding planner + reviewer | Always (Step 2 + Step 6) |
 | Execute | **Claude Code** | Operator / coder / writer | Always (Step 5) |
 | Code graph | **GitNexus** | Repo graph + blast radius | Step 3, before non-trivial edits |
-| Gateway | **OpenClaw** | Local gateway — channels (iMessage), skills, cron, dashboard at `http://127.0.0.1:18789/` | Inbound-from-phone / scheduled local tasks |
+| Gateway | **Hermes** (OpenClaw) | Local gateway — channels (iMessage; no WhatsApp channel exists), skills, cron, dashboard at `http://127.0.0.1:18789/` | Inbound-from-phone / scheduled local tasks |
 | Swarm | **RuFlo** | Parallel multi-agent / swarm executor (`claude-flow` v3) | A task splits into many independent sub-tasks |
 | Agent UI | **Octogent** | Visual dashboard — tentacles + terminals over agents | Watching / driving several agents at once |
 | Debate | **LLM Council** | Multi-model debate + peer-review | High-stakes architecture calls (still ends at Codex) |

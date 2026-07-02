@@ -24,7 +24,7 @@ edge is a route between them. Node status comes from read-only adapters; edges
 | **GitNexus** | tool | HTTP probe `:4747` + `.gitnexus/meta.json` |
 | **Obsidian** | tool | vault metadata scan (counts only — no contents) |
 | **Local LLM** | tool | Ollama `GET /api/tags` model listing |
-| **OpenClaw** | tool | WebSocket JSON-RPC, `operator.read` scope |
+| **Hermes** (OpenClaw) | tool | WebSocket JSON-RPC, `operator.read` scope |
 | **Octogent** | specialist | HTTP probe `:8787` (dormant until started) |
 | **RuFlo** | swarm | read-only `.claude-flow` / `.swarm` file telemetry |
 | **Task Queue** | bus | the in-process orchestration event bus |
@@ -64,7 +64,7 @@ flow. In short:
 ```
 Adapters (read-only) ──▶ Event Bus ──▶ /api/stream (SSE)  ──▶ edge animation
         │                              /api/graph (poll)  ──▶ node status
-        └─ GitNexus · OpenClaw · RuFlo · Octogent · Ollama · Obsidian · PulseOS
+        └─ GitNexus · Hermes · RuFlo · Octogent · Ollama · Obsidian · PulseOS
 ```
 
 - **`GET /api/graph`** — the fixed topology with each node's live normalized status.
@@ -77,7 +77,7 @@ Adapters (read-only) ──▶ Event Bus ──▶ /api/stream (SSE)  ──▶ 
 
 ## What is real vs. stubbed (Phase 1)
 
-- **Real:** GitNexus serve health + index freshness; OpenClaw gateway
+- **Real:** GitNexus serve health + index freshness; Hermes (OpenClaw) gateway
   connection / channels / sessions; RuFlo file telemetry; Octogent reachability;
   Ollama model listing; Obsidian note counts; PulseOS reachability; the event
   bus and edge animation.
@@ -97,7 +97,7 @@ extraction of a shared adapter package.
 
 ## Safety boundaries (enforced)
 
-PulseCore is **read-only**: HTTP `GET` only, file reads only, OpenClaw
+PulseCore is **read-only**: HTTP `GET` only, file reads only, Hermes (OpenClaw)
 `operator.read` scope only — no `POST`/`PATCH`/`PUT`/`DELETE` to any system, no
 subprocess execution, no agent runs. Obsidian note **contents are never read**
 (metadata only). Secrets/tokens are read at runtime server-side and never sent

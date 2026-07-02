@@ -21,7 +21,7 @@ export const NODES: NodeDef[] = [
   { id: "gitnexus",   label: "GitNexus",    role: "Code Graph · Blast Radius",    kind: "runtime", layer: "tool",          position: { x: 40,  y: 320 } },
   { id: "obsidian",   label: "Obsidian",    role: "Memory · Reference",           kind: "runtime", layer: "tool",          position: { x: 320, y: 320 } },
   { id: "local-llm",  label: "Local LLM",   role: "Ollama Models",                kind: "runtime", layer: "tool",          position: { x: 600, y: 320 } },
-  { id: "openclaw",   label: "OpenClaw",    role: "Channel · External IO",        kind: "runtime", layer: "tool",          position: { x: 880, y: 320 } },
+  { id: "openclaw",   label: "Hermes",      role: "Channel · External IO",        kind: "runtime", layer: "tool",          position: { x: 880, y: 320 } },
   { id: "octogent",   label: "Octogent",    role: "Specialist Agent Layer",       kind: "runtime", layer: "specialist",    position: { x: 320, y: 500 } },
   { id: "ruflo",      label: "RuFlo",       role: "Parallel Swarm Execution",     kind: "runtime", layer: "swarm",         position: { x: 600, y: 500 } },
   { id: "task-queue", label: "Task Queue",  role: "Orchestration Event Bus",      kind: "runtime", layer: "bus",           position: { x: 470, y: 670 } },

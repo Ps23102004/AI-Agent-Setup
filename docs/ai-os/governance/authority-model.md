@@ -37,7 +37,7 @@ override and the kill switch.
 | Obsidian | Persistent documentation + architecture memory. |
 | PulseCore | Orchestration observability UI (read-only). |
 | PulseOS | Monitoring UI. |
-| OpenClaw | External channels / IO gateway (gated). |
+| Hermes (OpenClaw) | External channels / IO gateway (gated). |
 | Ollama | Local LLM execution (advisory only). |
 | MCP | Standardized typed tool bridge. |
 

@@ -64,7 +64,7 @@ export function TaskStream() {
       </CardHeader>
       <CardContent className="pt-2">
         <p className="mb-2 text-[10px] uppercase tracking-wide text-muted">
-          Live events from GitNexus · RuFlo · OpenClaw
+          Live events from GitNexus · RuFlo · Hermes (OpenClaw)
         </p>
         <div className="h-64 space-y-1.5 overflow-y-auto pr-1">
           {events.length === 0 ? (

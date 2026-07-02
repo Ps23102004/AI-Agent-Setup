@@ -26,6 +26,32 @@ Two kinds of entry below:
 
 ---
 
+## Canonical agent priority order (2026-07-02)
+
+This is a different axis from the numbered roster above (which is
+**role**-based — who does *what*). This table is **fallback/preference**
+order — which agent to reach for first when more than one could plausibly
+handle a task, independent of role. **This table supersedes any conflicting
+priority implied elsewhere in this repo** — `.claude/CLAUDE.md`,
+`.claude/skills/council-routing.md`, and `docs/ai-os/pulseos/30-provider-rails.md`
+describe *task-type* routing (which is orthogonal) and should defer to this
+table for top-level fallback order.
+
+| Priority | Agent | Note |
+|---|---|---|
+| 1 | Claude | Operator/executor — the default. |
+| 2 | GLM-5.2 | Newly registered provider — descriptive metadata only, no live API call wired (see `docs/ai-os/pulseos/30-provider-rails.md`). |
+| 3 | Gemini | The closest real model id anywhere in this repo is `gemini-3-pro` (`tools/ai-council/.env.example`, `.claude/workflows/ai-council-runtime.md`) — no `gemini-3.1` id exists. If a `gemini-3.1`-class model is released and should replace `gemini-3-pro`, update this row and the config together; don't let them drift apart. |
+| 4 | Codex | Demoted from its earlier tier-1 "planner/manager" role — the ChatGPT/Codex subscription backing the CLI has lapsed since January, and Codex has been silently reporting as "online" whenever the binary is merely installed. See the Codex health check in `tools/dashboard/pulseos/app/api/status/route.ts`, which now distinguishes not-installed / unauthenticated / authenticated-but-quota-at-risk instead of collapsing them into one state. |
+
+Reordering this table does **not** change Codex's role in the numbered roster
+above (§1, "Planner / Reviewer") — that's a description of what Codex is *for*
+when it's healthy and available, not a claim about current standing. Restore
+Codex to priority 1 once its subscription/authentication is confirmed working
+again.
+
+---
+
 ## 1. Codex Planner / Reviewer — *Tier 1*
 
 - **Purpose:** Plan risky/complex work and review it before commit; the final
@@ -136,7 +162,7 @@ Two kinds of entry below:
   drafts), a DeepSeek-R1-class model (reasoning/debug critique),
   Gemma-class (lightweight fallback).
 - **Forbidden:** Approving production changes alone; calling shell/action
-  tools, OpenClaw, RuFlo, or Octogent; being treated as authoritative.
+  tools, Hermes (OpenClaw), RuFlo, or Octogent; being treated as authoritative.
 - **Safety checks:** Output is advisory — Codex/Claude/human review still
   required before anything ships.
 - **Relationships:** Drafts feed the Operator; never bypasses the Codex gate.

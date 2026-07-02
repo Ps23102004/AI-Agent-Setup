@@ -75,7 +75,7 @@ source node emits a real event — animate.
 | **GitNexus** | Code graph / dependency / blast-radius layer. | `runtime` node — serve health + index freshness. |
 | **Octogent** | Specialist agent layer (terminals / tentacles). | `runtime` node — reachability telemetry. Dormant until started. **Specialist-role overlay is Phase 2+.** |
 | **RuFlo** | Parallel / swarm execution layer. | `runtime` node — file telemetry. **Swarm control is Phase 2+.** |
-| **OpenClaw** | Channel / external IO layer. | `runtime` node — gateway connection / channels / sessions. |
+| **Hermes** (OpenClaw) | Channel / external IO layer. | `runtime` node — gateway connection / channels / sessions. |
 | **PulseOS** | Monitoring dashboard. | `runtime` node — reachability + agent count. |
 
 ---
@@ -106,7 +106,7 @@ source node emits a real event — animate.
 
 PulseCore Phase 1 is strictly read-only and enforces:
 
-1. Read-only — HTTP `GET`, file reads, and OpenClaw `operator.read` scope only.
+1. Read-only — HTTP `GET`, file reads, and Hermes (OpenClaw) `operator.read` scope only.
 2. No subprocess execution.
 3. No `POST` / `PATCH` / `PUT` / `DELETE` to any observed system.
 4. No Obsidian note contents sent to the browser.
@@ -126,7 +126,7 @@ PulseCore Phase 1 is strictly read-only and enforces:
 - RuFlo has no runtime API; telemetry depends on its on-disk files existing.
 - The Workflow/command edges (`structure`) never animate — there is no
   command-flow telemetry in Phase 1, and inventing it would be fake.
-- GitNexus / OpenClaw adapters are copy-adapted from PulseOS (Codex-approved
+- GitNexus / Hermes (OpenClaw) adapters are copy-adapted from PulseOS (Codex-approved
   Phase 1 duplication); a shared package is deferred to Phase 2.
 
 ---

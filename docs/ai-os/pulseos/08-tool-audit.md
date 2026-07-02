@@ -38,7 +38,9 @@ broken/incomplete) · `KEEP LATER` (real but deliberately deferred) ·
 - **OpenClaw** — the gateway process runs, but the iMessage provider
   crash-loops (Full Disk Access) and `global-agent` is missing from `dist/`.
   Phone reporting stays **mock** until `07-phone-reporting.md`'s checklist is
-  cleared. Show the node as `degraded` with the real reason.
+  cleared. Show the node as `degraded` with the real reason. Only `imessage`
+  is a configured channel — there is no WhatsApp channel anywhere in this
+  repo or the vendored gateway config.
 - **ai-maestro** — a capable standalone product, but it ships a `node-pty`
   real-terminal control surface. Borrow its *observation* layout ideas; do not
   wire it in. Its control features are Phase-6-gated.

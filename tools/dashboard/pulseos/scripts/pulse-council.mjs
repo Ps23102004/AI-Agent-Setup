@@ -40,6 +40,7 @@ export const COUNCIL_RAILS = [
   "chatgpt",
   "gemini",
   "grok",
+  "glm",
   "qwen",
   "deepseek",
   "gemma",
@@ -202,7 +203,7 @@ export function validateCouncilRun(raw) {
       }
       errors.push(...forbiddenKeysIn(turn, `turns[${i}]`));
       if (typeof turn.rail !== "string" || !COUNCIL_RAILS.includes(turn.rail))
-        errors.push(`turns[${i}].rail: not one of the 13 council rails`);
+        errors.push(`turns[${i}].rail: not one of the 14 council rails`);
       if (typeof turn.role !== "string" || turn.role.length === 0)
         errors.push(`turns[${i}].role: missing`);
       if (typeof turn.outputSummary !== "string" || turn.outputSummary.length === 0)

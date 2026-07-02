@@ -3,11 +3,16 @@ import { existsSync, readFileSync } from "node:fs";
 import { loadConfig } from "@/lib/config";
 import type { StreamLevel } from "@/lib/types";
 
-import { getEventBus } from "./event-bus";
+import { getEventBus, type PublishInput } from "./event-bus";
 import { fromAppDir } from "./paths";
 import type { OpenClawChannel, OpenClawConnState, OpenClawSnapshot } from "./types";
 
 const PULSEOS_VERSION = "0.3.0";
+
+/** Minimum time between two notifications of the same transition kind — prevents a flapping gateway from flooding the event stream. */
+const NOTIFY_MIN_INTERVAL_MS = 60_000;
+
+type NotifyKind = "connected" | "disconnected" | "not-responding";
 
 interface OpenClawConfig {
   wsUrl: string;
@@ -42,6 +47,9 @@ function loadOpenClawConfig(): OpenClawConfig {
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- gateway JSON-RPC payloads are dynamic */
 
+// TODO(dedupe): near-identical to tools/dashboard/pulse-core/lib/server/openclaw.ts —
+// consider extracting a shared adapter package if a third consumer ever needs one.
+
 /**
  * Persistent read-only client for the OpenClaw gateway WebSocket JSON-RPC
  * control plane. Connects once as a trusted loopback backend client
@@ -64,6 +72,7 @@ export class OpenClawClient {
   private reconnectDelay: number;
   private reconnectTimer?: ReturnType<typeof setTimeout>;
   private refreshTimer?: ReturnType<typeof setInterval>;
+  private readonly lastNotifyAt: Partial<Record<NotifyKind, number>> = {};
 
   constructor(cfg: OpenClawConfig) {
     this.cfg = cfg;
@@ -97,6 +106,15 @@ export class OpenClawClient {
       lastEventAt: this.lastEventAt,
       checkedAt: Date.now(),
     };
+  }
+
+  /** Publish a state-transition event, but only once per NOTIFY_MIN_INTERVAL_MS per kind — a flapping gateway otherwise floods the event stream. */
+  private notifyTransition(kind: NotifyKind, event: PublishInput): void {
+    const now = Date.now();
+    const last = this.lastNotifyAt[kind];
+    this.lastNotifyAt[kind] = now;
+    if (last !== undefined && now - last < NOTIFY_MIN_INTERVAL_MS) return;
+    getEventBus().publish(event);
   }
 
   private readToken(): string | undefined {
@@ -173,7 +191,7 @@ export class OpenClawClient {
       "connected",
       `connected to gateway${this.serverVersion ? ` v${this.serverVersion}` : ""}`,
     );
-    getEventBus().publish({
+    this.notifyTransition("connected", {
       source: "openclaw",
       level: "ok",
       kind: "gateway",
@@ -295,7 +313,7 @@ export class OpenClawClient {
     ]);
 
     if ([chR, agR, seR, skR].every((r) => r.status === "rejected")) {
-      getEventBus().publish({
+      this.notifyTransition("not-responding", {
         source: "openclaw",
         level: "warn",
         kind: "gateway",
@@ -388,7 +406,7 @@ export class OpenClawClient {
       `disconnected${code ? ` (code ${code})` : ""}${reason ? ` — ${reason}` : ""}`,
     );
     if (wasConnected) {
-      getEventBus().publish({
+      this.notifyTransition("disconnected", {
         source: "openclaw",
         level: "warn",
         kind: "gateway",

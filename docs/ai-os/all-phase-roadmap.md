@@ -23,7 +23,7 @@ safety phase first — **Phase 6, the Action-Layer Safety Model**.
 | 7 | Limited MCP Action Servers | Deferred (after 6) |
 | 8 | RuFlo Integration | Read-only first; execution after 6 + 7 |
 | 9 | Octogent Integration | Read-only first; sessions after 6 + 7 |
-| 10 | OpenClaw External IO | Read-only first; IO after 6 |
+| 10 | Hermes (OpenClaw) External IO | Read-only first; IO after 6 |
 | 11 | Multi-Agent Governance Runtime | Deferred (after 6 + 7) |
 | 12 | Controlled Autonomy Experiments | Deferred — sandbox only |
 | 13 | Production Hardening | Final deferred phase |
@@ -51,7 +51,7 @@ shell, or network mutation. Skeleton only.
 
 ### Phase 2D — Read-Only MCP Servers
 Read-only adapters: GitNexus, Obsidian search, PulseOS, PulseCore, Ollama
-inventory, OpenClaw status, RuFlo/Octogent status. **Gate:** skeleton tests
+inventory, Hermes (OpenClaw) status, RuFlo/Octogent status. **Gate:** skeleton tests
 prove no mutation. **Exit:** all tools pass read-only tests; mutation attempts
 fail closed.
 
@@ -65,7 +65,7 @@ notes; no automatic Obsidian writes; no private paths indexed.
 Model registry, task taxonomy, risk-based routing, evaluation harness. **Gate:**
 RAG outputs source-attributed; governance defines model authority as advisory.
 **Exit:** local LLMs invoked through controlled interfaces; output labeled
-advisory; no LLM calls shell / action tools / OpenClaw / RuFlo / Octogent.
+advisory; no LLM calls shell / action tools / Hermes (OpenClaw) / RuFlo / Octogent.
 
 ### Phase 5 — PulseCore Read-Only Orchestration View
 Live graph of all agents/tools, proposed-action nodes, risk labels,
@@ -75,7 +75,7 @@ tests prove PulseCore cannot invoke execution.
 
 ### Phase 6 — Action-Layer Safety Model  *(required gate before any action)*
 Append-only audit log, approval service, scope tokens (filesystem/shell/network/
-Obsidian/MCP/OpenClaw/RuFlo/Octogent), per-action dry-run, kill switch, rate
+Obsidian/MCP/Hermes (OpenClaw)/RuFlo/Octogent), per-action dry-run, kill switch, rate
 limits, session boundaries, deny-by-default policy engine, rollback notes.
 **Exit:** no action executes without scope + approval + actor + target + reason
 + audit entry; kill switch halts queued/running actions; unsafe requests fail
@@ -97,7 +97,7 @@ Read-only first (health, specialist inventory, API status — no auto-start).
 Specialist execution later (approved, scoped, transcript-logged, timed-out
 sessions). Read-only after 2D; execution after 6 + 7.
 
-### Phase 10 — OpenClaw External IO
+### Phase 10 — Hermes (OpenClaw) External IO
 Read-only channel inventory + inbound event viewer first. Approved outbound
 messages later. Inbound command handling much later (auth, replay protection,
 rate limits, allowlisted intents, human confirmation). Read-only after 2D;
@@ -131,13 +131,13 @@ checks, incident runbooks, DR drill, red-team review. Final deferred phase.
 - **PulseOS** — monitoring dashboard for health and telemetry.
 - **RuFlo** — dormant parallel/swarm execution substrate; telemetry first, approved scoped execution later.
 - **Octogent** — dormant specialist terminal layer; status/inventory first, approved scoped sessions later.
-- **OpenClaw** — external IO gateway; read-only channel visibility first, approved IO later.
+- **Hermes** (OpenClaw) — external IO gateway; read-only channel visibility first, approved IO later.
 
 ## Data and control flow
 
 - **Read-only flow:** `systems → read-only MCP adapters → PulseOS/PulseCore → Codex/Claude review → Obsidian notes`
 - **Planning flow:** `user → Codex/Claude → GitNexus + Obsidian/RAG + local LLMs → proposal → human review`
-- **Future action flow:** `proposal → risk classification → scope token → approval → action MCP/RuFlo/Octogent/OpenClaw → audit log → PulseCore/PulseOS verification`
+- **Future action flow:** `proposal → risk classification → scope token → approval → action MCP/RuFlo/Octogent/Hermes(OpenClaw) → audit log → PulseCore/PulseOS verification`
 
 PulseCore must not directly execute. It displays proposed actions, approval
 state, scopes, risk, and logs. Execution happens only through the governed
@@ -147,13 +147,13 @@ action layer after Phase 6.
 
 - **Reviewer:** Codex reviews plans, risks, architecture, scope; GitNexus supplies mandatory impact/change-scope evidence.
 - **Approver:** Parth approves any action-capable phase, high-risk change, external IO, shell execution, or autonomy experiment. Low-risk docs/templates use normal repo review.
-- **Executor:** Claude Code may execute repo changes when scoped. MCP action servers, RuFlo, Octogent, and OpenClaw may execute only after Phase 6 and only with approval, scope, and audit.
+- **Executor:** Claude Code may execute repo changes when scoped. MCP action servers, RuFlo, Octogent, and Hermes (OpenClaw) may execute only after Phase 6 and only with approval, scope, and audit.
 - **Audit:** every action-capable operation logs actor, reviewer/approver, tool, target, scope, reason, inputs, outputs, timestamp, result, diff/hash, and kill-switch status. Logs are append-only / tamper-evident before production.
 
 ## Minimum viable vs full vs stretch
 
 - **Minimum viable AI OS:** Phases 2A–5 — read-only observatory, ADK, read-only MCP, RAG memory, advisory local LLMs, PulseCore read-only view. Genuinely useful with zero execution risk.
-- **Full AI OS:** + Phases 6–11 — the action-layer safety model and governed, audited execution across MCP / RuFlo / Octogent / OpenClaw.
+- **Full AI OS:** + Phases 6–11 — the action-layer safety model and governed, audited execution across MCP / RuFlo / Octogent / Hermes (OpenClaw).
 - **Stretch / future:** Phases 12–13 — controlled autonomy experiments and production/cloud hardening.
 
 **Avoiding a pretty dashboard with no execution layer:** the roadmap front-loads

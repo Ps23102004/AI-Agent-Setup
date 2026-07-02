@@ -23,7 +23,7 @@ source ~/.zshrc
 | `ai-council` | `aic` | AI Council role routing + entry point. |
 | `ai-project` | `aip` | Read-only onboarding summary for a project repo. |
 | `ai-ingest` | — | Knowledge-ingest pipeline orientation. |
-| `openclaw-local` | `ocl` | OpenClaw gateway control: `status` · `logs` · `open` · `restart`. |
+| `openclaw-local` | `ocl` | Hermes (OpenClaw) gateway control: `status` · `logs` · `open` · `restart`. |
 | `gitnexus-start` | `gnx` | Build the GitNexus knowledge graph for a repo. |
 
 Every wrapper supports `--help`. `_lib.sh` is a shared helper library (sourced,

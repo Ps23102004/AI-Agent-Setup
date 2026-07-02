@@ -40,6 +40,8 @@ autonomy.
 
 Per vault `Phase 6 Decision`, OpenClaw outbound IO is rejected; re-evaluation
 is forbidden except under a future operator-authorized phase that re-opens it.
+(OpenClaw is referred to as "Hermes" in user-facing docs/UI as of 2026-07-02 —
+same gateway, same rejection, still standing.)
 
 ## (standing) — Codex is the Tier 1 planner/reviewer gate
 

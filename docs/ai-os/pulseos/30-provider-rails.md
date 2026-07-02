@@ -32,6 +32,7 @@ The completed local + web provider setup, audited from `ollama list` and the
 | `chatgpt` | OpenAI (`OPENAI_API_KEY`) | tier-3-web | env-configured | **Web strategy / synthesis rail** |
 | `gemini` | Gemini (`GEMINI_API_KEY`) | tier-3-web | env-configured | **Deep research / large-context rail** |
 | `grok` | xAI / Grok (`XAI_API_KEY`) | tier-3-web | env-configured | **Critic / trend / alternative-reasoning rail** |
+| `glm` | GLM-5.2 (`GLM_API_KEY`) | tier-3-web | planned | **General reasoning / synthesis rail** — newly registered (2026-07-02), no key set yet |
 
 **Availability terms** (`COUNCIL_RAIL_INFO` in `lib/pulse/council.ts`):
 
@@ -42,7 +43,9 @@ The completed local + web provider setup, audited from `ollama list` and the
   Obsidian).
 
 The two new council rails added in this registration are `gptoss` and `nomic`,
-taking `COUNCIL_RAILS` from 11 to 13.
+taking `COUNCIL_RAILS` from 11 to 13. A fourteenth rail, `glm`, was added
+2026-07-02 as a registered-but-not-yet-configured provider (see
+`docs/ai-os/agent-roster.md` § Canonical agent priority order).
 
 ---
 
@@ -118,6 +121,7 @@ missing, whether it hallucinated, and the better pattern to prime next time.
 | `pulseos.config.json` | `providers` (incl. the local model registry) + `services.ollama.models` |
 | `lib/agents.ts` | Dashboard agent cards — adds the `openai` env-checked provider |
 | `docs/ai-os/local-llm-feedback/` | The local-model feedback loop + per-model notes |
+| `docs/ai-os/agent-roster.md` | § Canonical agent priority order — top-level fallback priority (a different axis from the rail/task-kind tables above) |
 
 ---
 

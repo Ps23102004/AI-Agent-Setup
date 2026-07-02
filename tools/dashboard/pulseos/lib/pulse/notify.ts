@@ -280,17 +280,17 @@ export const NOTIFICATION_READINESS: NotificationReadiness = {
       note: "required before any real outbound integration",
     },
     {
-      label: "OpenClaw Full Disk Access for Messages.app",
+      label: "Hermes (OpenClaw) Full Disk Access for Messages.app",
       met: false,
       note: "the iMessage provider crash-loops without it (07-phone-reporting.md)",
     },
     {
-      label: "OpenClaw global-agent dependency present",
+      label: "Hermes (OpenClaw) global-agent dependency present",
       met: false,
       note: "missing from the bundled dist/ — the gateway needs the workaround",
     },
     {
-      label: "Canonical OpenClaw beta install confirmed",
+      label: "Canonical Hermes (OpenClaw) beta install confirmed",
       met: false,
       note: "the stale global 2026.2.3-1 is not the canonical clone",
     },

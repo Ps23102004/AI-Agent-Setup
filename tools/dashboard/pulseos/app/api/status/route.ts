@@ -5,7 +5,7 @@ import { join, resolve } from "node:path";
 import { NextResponse } from "next/server";
 
 import { AGENTS, type AgentDef } from "@/lib/agents";
-import { findOnPath } from "@/lib/cli";
+import { checkCodexAuth, findOnPath } from "@/lib/cli";
 import { loadConfig, type PulseConfig } from "@/lib/config";
 import { probe } from "@/lib/health";
 import {
@@ -23,7 +23,7 @@ export const dynamic = "force-dynamic";
 /** Setup hints shown when a CLI is not found on PATH. */
 const CLI_HINTS: Record<string, string> = {
   claude: "Install Claude Code (see docs.claude.com) — the `claude` CLI was not found on PATH.",
-  codex: "Install the Codex CLI and authenticate (~/.codex/auth.json).",
+  codex: "Install the Codex CLI, then run `codex login` to create ~/.codex/auth.json.",
   gitnexus: "Install GitNexus, e.g. `npm i -g gitnexus`, then run `gitnexus analyze`.",
   ollama: "Install Ollama from ollama.com (or `brew install ollama`).",
   openclaw: "Install the OpenClaw CLI (`npm i -g openclaw`).",
@@ -60,13 +60,24 @@ interface DeriveInput {
   fsPrimaryOk: boolean;
   /** Whether this provider's API-key env var is set (presence only). */
   apiKeyPresent: boolean;
+  /** Codex only — presence/mtime of ~/.codex/auth.json (contents never read). */
+  codexAuth?: { exists: boolean; mtimeMs: number | null };
+}
+
+function relativeTime(mtimeMs: number): string {
+  const deltaMs = Date.now() - mtimeMs;
+  const days = Math.floor(deltaMs / 86_400_000);
+  if (days >= 1) return `${days}d ago`;
+  const hours = Math.floor(deltaMs / 3_600_000);
+  if (hours >= 1) return `${hours}h ago`;
+  const minutes = Math.max(0, Math.floor(deltaMs / 60_000));
+  return `${minutes}m ago`;
 }
 
 /** Roll the individual checks up into one state + summary line per agent. */
 function deriveState(def: AgentDef, x: DeriveInput): { state: AgentState; detail: string } {
   switch (def.id) {
     case "claude":
-    case "codex":
       return x.cliFound
         ? {
             state: "online",
@@ -74,9 +85,27 @@ function deriveState(def: AgentDef, x: DeriveInput): { state: AgentState; detail
           }
         : { state: "stub", detail: "CLI not detected on PATH · provider API not wired." };
 
+    case "codex": {
+      if (!x.cliFound) {
+        return { state: "offline", detail: "Codex CLI not detected on PATH." };
+      }
+      if (!x.codexAuth?.exists) {
+        return {
+          state: "degraded",
+          detail: "Codex CLI installed but not authenticated — run `codex login` (~/.codex/auth.json missing).",
+        };
+      }
+      const since = x.codexAuth.mtimeMs !== null ? relativeTime(x.codexAuth.mtimeMs) : "unknown time";
+      return {
+        state: "online",
+        detail: `CLI available · authenticated (auth.json last updated ${since}). Provider API not wired — a live call may still fail on quota/billing (see docs/ai-os/pulseos/41-phase-25-web-provider-call.md).`,
+      };
+    }
+
     case "openai":
     case "gemini":
     case "grok":
+    case "glm":
       return x.apiKeyPresent
         ? {
             state: "online",
@@ -120,6 +149,20 @@ async function buildAgent(def: AgentDef, config: PulseConfig): Promise<AgentStat
       ok: r.found,
       detail: r.found ? (r.path ?? "found on PATH") : "not found on PATH",
       hint: r.found ? undefined : CLI_HINTS[def.cli],
+    });
+  }
+
+  // --- Codex auth-file presence (read-only fs check; contents never read) ---
+  let codexAuth: { exists: boolean; mtimeMs: number | null } | undefined;
+  if (def.id === "codex") {
+    codexAuth = checkCodexAuth();
+    checks.push({
+      label: "auth.json",
+      ok: codexAuth.exists,
+      detail: codexAuth.exists
+        ? `present · last updated ${relativeTime(codexAuth.mtimeMs ?? Date.now())}`
+        : "not found · run `codex login`",
+      hint: codexAuth.exists ? undefined : CLI_HINTS.codex,
     });
   }
 
@@ -208,6 +251,7 @@ async function buildAgent(def: AgentDef, config: PulseConfig): Promise<AgentStat
     httpOk,
     fsPrimaryOk,
     apiKeyPresent,
+    codexAuth,
   });
   return {
     id: def.id,

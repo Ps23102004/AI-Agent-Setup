@@ -18,7 +18,7 @@ deterministic `bin/` wrappers where a precise step is needed.
 | `/ingest` | Curate a source into the Obsidian vault. |
 | `/models` | Inspect / use the local LLM stack. |
 | `/local-llm` | Route one task to a local model. |
-| `/openclaw` | OpenClaw gateway control. |
+| `/hermes` | Hermes (OpenClaw) gateway control. |
 
 ## Layers
 

@@ -317,26 +317,26 @@ export function evaluateTransportReadiness(probe: OpenClawProbe): TransportReadi
       note: "required before any real outbound transport is wired",
     },
     {
-      label: "OpenClaw CLI present",
+      label: "Hermes (OpenClaw) CLI present",
       met: probe.cliPresent,
       note: probe.cliPresent ? "the `openclaw` CLI is on PATH" : "the `openclaw` CLI was not found",
     },
     {
-      label: "OpenClaw config present",
+      label: "Hermes (OpenClaw) config present",
       met: probe.configPresent,
       note: probe.configPresent
         ? "~/.openclaw/openclaw.json exists"
         : "~/.openclaw/openclaw.json is missing",
     },
     {
-      label: "Canonical OpenClaw beta install confirmed",
+      label: "Canonical Hermes (OpenClaw) beta install confirmed",
       met: probe.canonicalBuild,
       note: probe.canonicalBuild
         ? "canonical beta clone confirmed"
         : `the stale global build${probe.version ? ` (${probe.version})` : ""} is not the canonical clone`,
     },
     {
-      label: "OpenClaw Full Disk Access for Messages.app",
+      label: "Hermes (OpenClaw) Full Disk Access for Messages.app",
       met: probe.fullDiskAccess,
       note: probe.fullDiskAccess
         ? "Messages.app Full Disk Access confirmed"

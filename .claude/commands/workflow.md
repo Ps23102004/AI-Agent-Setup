@@ -17,7 +17,7 @@ run the matching slash command / workflow. Offer these options:
 - **Research** — `/research` — researcher-led investigation
 - **Knowledge ingest** — `/ingest` — curate a source into Obsidian
 - **Local LLM** — `/local-llm` — route a task to a local model
-- **OpenClaw** — `/openclaw` — gateway control
+- **Hermes** — `/hermes` — local gateway control (OpenClaw)
 
 After the user picks, either invoke that command directly or carry out its
 workflow. If they already described a task, classify it and recommend the best

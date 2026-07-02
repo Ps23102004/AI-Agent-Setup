@@ -78,7 +78,7 @@ a GitNexus impact check **before** any code edit.
 |-----------|-------|
 | RuFlo parallel execution | 8 — read-only telemetry first; execution after 6 + 7 |
 | Octogent specialist sessions | 9 — read-only inventory first; sessions after 6 + 7 |
-| OpenClaw external IO | 10 — read-only first; **outbound IO currently REJECTED** per vault `Phase 6 Decision` |
+| Hermes (OpenClaw) external IO | 10 — read-only first; **outbound IO currently REJECTED** per vault `Phase 6 Decision` |
 | Multi-agent governance runtime | 11 |
 | Controlled autonomy experiments | 12 — sandbox only |
 | Production hardening | 13 |
@@ -110,7 +110,7 @@ a GitNexus impact check **before** any code edit.
 | Obsidian | Durable memory + logs | Be auto-written by agents/MCP (operator applies) |
 | Local LLMs | Advisory drafts / critique | Approve production changes; call action tools |
 | PulseOS / PulseCore | Display state, health, proposals | Execute anything |
-| RuFlo / Octogent / OpenClaw | (dormant) | Run until Phase 6 + their own gates |
+| RuFlo / Octogent / Hermes (OpenClaw) | (dormant) | Run until Phase 6 + their own gates |
 
 ---
 

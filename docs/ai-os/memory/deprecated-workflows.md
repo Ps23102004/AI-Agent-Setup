@@ -23,7 +23,7 @@ including `Phase 11-A`…`11-F`) from the pre-AI-OS build. The repo uses the
 |------|--------|-------------|
 | `.claude/subagents/` (legacy AI Council role docs) | Reference only — untouched | `../agent-roster.md` + `.claude/agents/` |
 | Old `subagents/codex-reviewer.md` vs `codex-planner-manager.md` | Flagged duplicate (vault log, 2026-05-10) | `agents/codex-reviewer.md` + Codex CLI |
-| OpenClaw outbound IO | Rejected | None — re-evaluation forbidden except a future authorized phase |
+| Hermes (OpenClaw) outbound IO | Rejected | None — re-evaluation forbidden except a future authorized phase |
 | `tools/dashboard/ai-maestro/` action/terminal features | Parked, untracked | Observation-only model; action gated to Phase 6 |
 | Pre-AI-OS browser/autobrowse council automation notes | History | `/ai-workflow` + the curated roster |
 

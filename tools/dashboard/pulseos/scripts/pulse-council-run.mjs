@@ -72,6 +72,7 @@ export const COUNCIL_ROLES = {
   chatgpt: "Web strategy · synthesis",
   gemini: "Deep research · long context",
   grok: "Critic · alternative reasoning",
+  glm: "General reasoning · synthesis",
   qwen: "Coding drafts · refactors",
   deepseek: "Critic · debugging",
   gemma: "Summaries · local synthesis",
@@ -84,7 +85,7 @@ export const COUNCIL_ROLES = {
 
 const ADAPTER_RAIL_SET = new Set(["qwen", "deepseek", "gemma", "gptoss"]);
 const OPERATOR_RAILS = new Set(["claude", "codex"]);
-const WEB_RAILS = new Set(["chatgpt", "gemini", "grok"]);
+const WEB_RAILS = new Set(["chatgpt", "gemini", "grok", "glm"]);
 
 /** MIRRORS railExecutionMode. */
 export function railExecutionMode(rail) {
