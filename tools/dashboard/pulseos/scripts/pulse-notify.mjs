@@ -7,7 +7,7 @@
  *
  * It is invoked MANUALLY by the operator. It does exactly one thing — read and
  * print. It must NEVER:
- *   - send a notification, open a network connection, or call OpenClaw;
+ *   - send a notification, open a network connection, or call Hermes (OpenClaw);
  *   - receive a command, parse a reply, or accept inbound input;
  *   - run a shell command, spawn a subprocess, or write any file.
  * PulseOS itself never calls this — only the operator does.

@@ -1,4 +1,4 @@
-import { accessSync, constants } from "node:fs";
+import { accessSync, constants, statSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 
@@ -41,4 +41,26 @@ export function findOnPath(cmd: string): CliResult {
     }
   }
   return { found: false, path: null };
+}
+
+export interface CodexAuthResult {
+  exists: boolean;
+  mtimeMs: number | null;
+}
+
+/**
+ * Read-only presence/mtime check for the Codex CLI's auth file. Never reads
+ * or logs the file's contents (it may hold a token) — existence and last-write
+ * time are enough to distinguish "never logged in" from "logged in, but a
+ * live call might still fail on quota/billing," which findOnPath() alone
+ * cannot tell apart.
+ */
+export function checkCodexAuth(): CodexAuthResult {
+  const authPath = join(homedir(), ".codex", "auth.json");
+  try {
+    const stat = statSync(authPath);
+    return { exists: true, mtimeMs: stat.mtimeMs };
+  } catch {
+    return { exists: false, mtimeMs: null };
+  }
 }

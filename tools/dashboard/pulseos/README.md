@@ -2,13 +2,13 @@
 
 A **real orchestration dashboard** for the AI Operating System (`AI-Agent-Setup`).
 PulseOS gives one glanceable surface for *what the whole agent stack is doing
-right now* — live GitNexus / RuFlo / OpenClaw integration, a real orchestration
+right now* — live GitNexus / RuFlo / Hermes (OpenClaw) integration, a real orchestration
 event bus, agent status with CLI/service checks, recent Obsidian notes, and host
 health.
 
 > **Read-only by design.** PulseOS only *observes* — it never deletes, never
 > handles destructive actions, and never runs an agent. CLI checks are pure PATH
-> lookups; the Obsidian panel reads file metadata only; the OpenClaw connection
+> lookups; the Obsidian panel reads file metadata only; the Hermes (OpenClaw) connection
 > uses `operator.read` scope only. Where a real API or credential is missing,
 > PulseOS shows an honest **placeholder / stub** state — it never fakes a working
 > integration or invents activity.
@@ -25,12 +25,12 @@ their live state.
 
 | Panel               | What it shows                                                            | Data source                              |
 | ------------------- | ------------------------------------------------------------------------ | ----------------------------------------- |
-| **Agents & Tools**  | Status cards for Claude, Codex, Gemini, Grok, Local LLM, GitNexus, Obsidian, OpenClaw, RuFlo — each with live CLI / HTTP / WebSocket / filesystem checks | `/api/status` |
-| **Orchestration Stream** | Real event feed from GitNexus, RuFlo, and OpenClaw                  | `/api/stream` (SSE — real event bus)       |
+| **Agents & Tools**  | Status cards for Claude, Codex, Gemini, GLM, Grok, Local LLM, GitNexus, Obsidian, Hermes (OpenClaw), RuFlo — each with live CLI / HTTP / WebSocket / filesystem checks | `/api/status` |
+| **Orchestration Stream** | Real event feed from GitNexus, RuFlo, and Hermes (OpenClaw)         | `/api/stream` (SSE — real event bus)       |
 | **Workflow Pipeline** | The AI Council routing stages — static reference                      | `pulseos.config.json`                      |
 | **System Health**   | Host platform, CPU, load, memory, uptime, agent state counts             | `/api/status` (real `os` metrics)          |
 | **Recent Obsidian Notes** | Latest-modified markdown files in the vault                        | `/api/notes` (live, metadata only)         |
-| **Local Services**  | Quick links to OpenClaw, Ollama, AI Maestro, Octogent, GitNexus          | `pulseos.config.json`                      |
+| **Local Services**  | Quick links to Hermes (OpenClaw), Ollama, AI Maestro, Octogent, GitNexus | `pulseos.config.json`                      |
 
 ---
 
@@ -41,7 +41,7 @@ process. Three collectors feed an in-process **event bus**; the API routes read
 their snapshots and stream their events.
 
 ```
-   OpenClaw gateway     ┌──────────── Next.js Node process ────────────┐
+   Hermes gateway       ┌──────────── Next.js Node process ────────────┐
    ws://…:18789  ◀────▶ │  OpenClawClient ─┐                           │
                         │  (persistent WS) │                           │
    GitNexus :4747  ◀────│  GitNexusCollector ├──▶ EventBus ──▶ /api/stream (SSE)
@@ -58,7 +58,7 @@ their snapshots and stream their events.
   watches its on-disk telemetry (`.claude-flow/daemon-state.json`, `daemon.log`,
   `.swarm/{agents,tasks}/*.json`) and streams `daemon.log` lines as events. When
   RuFlo is not initialized it reports that honestly.
-- **OpenClaw** — a persistent WebSocket JSON-RPC client. The gateway has no REST
+- **Hermes** (OpenClaw) — a persistent WebSocket JSON-RPC client. The gateway has no REST
   API; PulseOS connects as a loopback backend client with `operator.read` scope,
   polls read-only RPCs (`channels.status`, `agents.list`, `sessions.list`,
   `skills.status`), and forwards real gateway events to the bus. The shared token
@@ -95,7 +95,7 @@ npm run start      # serve the production build on :4317
 | Agent / panel            | State in the monitor                                                       |
 | ------------------------ | -------------------------------------------------------------------------- |
 | **GitNexus**             | **Live** — `gitnexus serve` health probe + `.gitnexus` index freshness      |
-| **OpenClaw**             | **Live** — persistent WebSocket JSON-RPC: connection, channels, sessions, skills |
+| **Hermes** (OpenClaw)     | **Live** — persistent WebSocket JSON-RPC: connection, channels, sessions, skills |
 | **RuFlo**                | **Live detection** — folder / daemon / agents / tasks from on-disk telemetry; reports "not initialized" honestly |
 | **Orchestration Stream** | **Live** — real events from the three collectors; no synthetic feed         |
 | **CLI checks** — claude, codex, gitnexus, ollama, openclaw | **Live** — read-only PATH lookup     |
@@ -160,7 +160,7 @@ and read the hardened `LocalModelFeedback` log. Per-phase detail:
   `dashboard.pollIntervalMs` ms.
 - **SSE** — `GET /api/stream` streams the real orchestration event bus; a new
   client is replayed the recent ring-buffer history first.
-- **WebSocket** — used internally by the OpenClaw collector (the gateway control
+- **WebSocket** — used internally by the Hermes (OpenClaw) collector (the gateway control
   plane). `dashboard.realtime.websocketUrl` remains a placeholder for a future
   PulseOS-owned browser WS transport.
 

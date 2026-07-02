@@ -11,7 +11,7 @@ no class is enforced at runtime in Phase 2B.
 | `advisory` | Produces suggestions/output for review; applies nothing. | local-LLM drafts, RAG retrieval |
 | `repo-write` | Writes files inside the repo workspace. | code edits, doc updates |
 | `shell` | Runs a shell command. | builds, tests, git |
-| `external-io` | Sends/receives outside the machine. | OpenClaw messaging, network calls |
+| `external-io` | Sends/receives outside the machine. | Hermes (OpenClaw) messaging, network calls |
 | `destructive` | Irreversible or hard-to-reverse. | force push, `rm -rf`, history rewrite, dropping data |
 | `autonomous` | Multi-step self-directed loops. | task-completion loops, retries without per-step review |
 

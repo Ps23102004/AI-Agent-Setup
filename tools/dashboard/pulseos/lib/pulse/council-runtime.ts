@@ -60,6 +60,7 @@ export const COUNCIL_ROLES: Record<CouncilRail, string> = {
   chatgpt: "Web strategy · synthesis",
   gemini: "Deep research · long context",
   grok: "Critic · alternative reasoning",
+  glm: "General reasoning · synthesis",
   qwen: "Coding drafts · refactors",
   deepseek: "Critic · debugging",
   gemma: "Summaries · local synthesis",
@@ -85,7 +86,7 @@ export const COUNCIL_ROLES: Record<CouncilRail, string> = {
 export type RailExecutionMode = "local-auto" | "operator-review" | "web-gated" | "infra";
 
 const OPERATOR_RAILS: ReadonlySet<string> = new Set(["claude", "codex"]);
-const WEB_RAILS: ReadonlySet<string> = new Set(["chatgpt", "gemini", "grok"]);
+const WEB_RAILS: ReadonlySet<string> = new Set(["chatgpt", "gemini", "grok", "glm"]);
 
 /** The execution mode of a council rail — which lane its step runs on. */
 export function railExecutionMode(rail: CouncilRail): RailExecutionMode {

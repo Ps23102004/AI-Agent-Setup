@@ -149,7 +149,7 @@ export async function collectSignals(): Promise<InfraSignal[]> {
     octogentSignal(),
     {
       id: "openclaw-gateway",
-      label: "OpenClaw gateway",
+      label: "Hermes gateway",
       status: gateway.ok ? "ok" : "down",
       detail: gateway.ok
         ? `gateway reachable · HTTP ${gateway.status}`

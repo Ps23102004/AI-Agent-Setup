@@ -6,14 +6,14 @@ server code.
 
 ## Purpose
 
-A read-only MCP bridge to the OpenClaw gateway — exposes channel inventory and
-gateway / session status to agents through MCP.
+A read-only MCP bridge to the Hermes (OpenClaw) gateway — exposes channel
+inventory and gateway / session status to agents through MCP.
 
 ## Safety boundary
 
 - Read-only. Channel and session **status only** — never send messages, never
   outbound IO.
-- OpenClaw external IO (outbound/inbound messaging) is **Phase 10** and gated
+- Hermes (OpenClaw) external IO (outbound/inbound messaging) is **Phase 10** and gated
   behind the Phase 6 Action-Layer Safety Model — not part of this server.
 - Localhost only. The gateway token is read server-side at runtime and is
   never logged or exposed.

@@ -122,7 +122,7 @@ describe("evaluateTransportReadiness — OpenClaw readiness detection", () => {
       gatewayReachable: false,
       imessageHealthy: false,
     });
-    expect(r.gates.find((g) => g.label === "OpenClaw CLI present")?.met).toBe(false);
+    expect(r.gates.find((g) => g.label === "Hermes (OpenClaw) CLI present")?.met).toBe(false);
     expect(r.realSendAvailable).toBe(false);
   });
 

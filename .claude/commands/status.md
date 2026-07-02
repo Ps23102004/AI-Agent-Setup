@@ -11,7 +11,7 @@ Show the **AI-OS status snapshot**.
    - anything WARN/FAIL and why it matters
    - the repo's uncommitted-change count
 3. If something is down, name the one next action that matters most (e.g. run
-   `/test-ai-os` for detail, or restart a service via `/openclaw`).
+   `/test-ai-os` for detail, or restart a service via `/hermes`).
 
 Keep it short — this is a glance, not an audit. For the deep check use
 `/test-ai-os`.

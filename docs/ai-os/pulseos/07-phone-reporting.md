@@ -56,6 +56,14 @@ PulseOS sends a phone message at exactly these moments — nowhere else:
 the checklist below is cleared. PulseOS must show the Phone rail node as
 `degraded` with the honest reason — never fake a working phone integration.
 
+**Channels: only `imessage` exists.** No WhatsApp channel is configured or
+implemented anywhere in this repo or in the vendored OpenClaw gateway config —
+`iMessage` is the only provider referenced. If WhatsApp support is wanted,
+that is new scope (a new gateway channel provider plus wiring), not a fix to
+something that broke, and outbound IO of any kind is currently gated (see
+`docs/ai-os/memory/decisions.md`) — it would need a future operator-authorized
+phase before it could send anything for real.
+
 ## Setup / fix checklist (operator — do before P3)
 
 1. **Grant Full Disk Access** to the OpenClaw runtime (and the terminal that

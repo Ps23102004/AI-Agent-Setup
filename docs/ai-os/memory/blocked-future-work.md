@@ -25,7 +25,7 @@ all of the following stay blocked:
 | Limited MCP action servers | 7 | Phase 6 implemented + tested |
 | RuFlo parallel execution | 8 | Read-only telemetry first; execution after 6 + 7 |
 | Octogent specialist sessions | 9 | Read-only inventory first; sessions after 6 + 7 |
-| OpenClaw external IO | 10 | Read-only first; **outbound IO currently REJECTED** (vault `Phase 6 Decision`) |
+| Hermes (OpenClaw) external IO | 10 | Read-only first; **outbound IO currently REJECTED** (vault `Phase 6 Decision`) |
 | Multi-agent governance runtime | 11 | Phase 6 primitives exist |
 | Controlled autonomy experiments | 12 | Sandbox only; governance runtime enforcing |
 | Production hardening | 13 | Final phase |

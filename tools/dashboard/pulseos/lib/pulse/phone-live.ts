@@ -116,13 +116,13 @@ export function evaluatePhoneLiveReadiness(probe: PhoneLiveProbe): PhoneLiveRead
   const gates: PhoneLiveGate[] = [
     {
       id: "cli-present",
-      label: "OpenClaw CLI present",
+      label: "Hermes (OpenClaw) CLI present",
       met: probe.cliPresent,
       note: probe.cliPresent ? "the `openclaw` CLI is on PATH" : "the `openclaw` CLI was not found",
     },
     {
       id: "config-present",
-      label: "OpenClaw config present",
+      label: "Hermes (OpenClaw) config present",
       met: probe.configPresent,
       note: probe.configPresent
         ? "~/.openclaw/openclaw.json exists"
@@ -130,7 +130,7 @@ export function evaluatePhoneLiveReadiness(probe: PhoneLiveProbe): PhoneLiveRead
     },
     {
       id: "canonical-build",
-      label: "Canonical OpenClaw build confirmed",
+      label: "Canonical Hermes (OpenClaw) build confirmed",
       met: probe.canonicalBuild,
       note: probe.canonicalBuild
         ? "the canonical OpenClaw build is confirmed"

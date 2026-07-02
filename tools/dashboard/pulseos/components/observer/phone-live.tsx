@@ -91,7 +91,7 @@ export function PhoneLive({
       <CardContent className="space-y-2">
         <p className="rounded-md border border-sky-500/25 bg-sky-500/10 px-2.5 py-1.5 text-[10px] text-sky-200/90">
           Phase 26 — the gated live outbound-notification path. A real send needs
-          ALL 9 OpenClaw/iMessage readiness gates met (canonical build, Full Disk
+          ALL 9 Hermes (OpenClaw)/iMessage readiness gates met (canonical build, Full Disk
           Access, iMessage health, recipient allowlist, approval grant,{" "}
           <code>--live</code>, …); one unmet or unknown gate keeps it{" "}
           <span className="text-slate-300">dry-run</span>. Outbound-only — no

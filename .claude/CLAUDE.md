@@ -102,6 +102,12 @@ The final role architecture used by `/ai-workflow` and every council loop.
 Full routing rules: `skills/council-routing.md`.
 Full council loop: Obsidian `06 - AI Setup/05 - AI Council Workflow.md`.
 
+Top-level fallback priority (independent of task type, i.e. which agent to
+reach for first when more than one could handle the work): see
+`docs/ai-os/agent-roster.md` § Canonical agent priority order. That table is
+authoritative for priority; the task-type table above is authoritative for
+role routing — the two are orthogonal and neither overrides the other.
+
 ---
 
 ## Safety rules (binding)

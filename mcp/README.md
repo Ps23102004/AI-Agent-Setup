@@ -34,7 +34,7 @@ MCP servers advance through capability classes, each gated by a roadmap phase
 | `pulsecore-status` | Read-only PulseCore graph / status bridge | 2D |
 | `pulseos-status` | Read-only PulseOS health-snapshot bridge | 2D |
 | `local-llm-router` | Local LLM model inventory / routing | 2D / 4 |
-| `openclaw-status` | Read-only OpenClaw channel / status bridge | 2D / 10 |
+| `openclaw-status` | Read-only Hermes (OpenClaw) channel / status bridge | 2D / 10 |
 | `ruflo-status` | Read-only RuFlo telemetry bridge | 2D / 8 |
 | `octogent-status` | Read-only Octogent specialist / status bridge | 2D / 9 |
 

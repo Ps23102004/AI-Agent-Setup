@@ -114,3 +114,11 @@ Stop conditions: <any that apply>
 
 - This skill **decides routing**. It does not execute.
 - It does not authorize installs or destructive actions on its own.
+
+## Top-level fallback priority
+
+The tables above are **task-type** routing (which agent for which kind of
+work). A separate, orthogonal concept — **fallback priority** (which agent to
+reach for first when more than one could handle a task) — lives in
+`docs/ai-os/agent-roster.md` § Canonical agent priority order. That table is
+authoritative for priority; do not encode it into the routing tables above.

@@ -36,7 +36,7 @@
 // ── Council rails ───────────────────────────────────────────────────────────
 
 /**
- * The 13 council rails — the participants a council run may consult. This is a
+ * The 14 council rails — the participants a council run may consult. This is a
  * SEPARATE vocabulary from the 9 `PULSE_RAILS` in `schema.ts`: a council rail
  * is a model/tool in the deliberation, not a PulseOS workflow lane.
  */
@@ -46,6 +46,7 @@ export const COUNCIL_RAILS = [
   "chatgpt",
   "gemini",
   "grok",
+  "glm",
   "qwen",
   "deepseek",
   "gemma",
@@ -136,6 +137,13 @@ export const COUNCIL_RAIL_INFO: Record<CouncilRail, CouncilRailInfo> = {
     role: "Critic · trend / alternative reasoning",
     availability: "env-configured",
     note: "XAI_API_KEY is set — env-configured. PulseOS makes no live call; a real Grok request stays Codex- and Parth-gated.",
+  },
+  glm: {
+    rail: "glm",
+    tier: "tier-3-web",
+    role: "General reasoning · synthesis",
+    availability: "planned",
+    note: "Newly registered (2026-07-02) — no GLM_API_KEY convention existed in this repo before now, and none is set. PulseOS makes no live call regardless.",
   },
   qwen: {
     rail: "qwen",
@@ -654,7 +662,7 @@ export function validateCouncilRun(raw: unknown): CouncilRunValidation {
       }
       errors.push(...forbiddenKeysIn(turn, `turns[${i}]`));
       if (typeof turn.rail !== "string" || !COUNCIL_RAIL_SET.has(turn.rail)) {
-        errors.push(`turns[${i}].rail: not one of the 13 council rails`);
+        errors.push(`turns[${i}].rail: not one of the 14 council rails`);
       }
       if (typeof turn.role !== "string" || turn.role.length === 0) {
         errors.push(`turns[${i}].role: missing or empty`);

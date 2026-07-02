@@ -37,7 +37,7 @@ is documented here so Phase 6 has a target contract — it is not granted.
 
 - **In-repo** — Claude Code edits within the repo workspace under a scoped task.
 - **Local host** — read-only probes of localhost services (PulseOS, PulseCore,
-  GitNexus, Ollama, OpenClaw, Octogent).
+  GitNexus, Ollama, Hermes (OpenClaw), Octogent).
 - **External** — anything off-host (messaging, network mutation) is across a
   hard trust boundary and is `external-io` (human-approved, Phase 10).
 - **Browser** — dashboards (PulseOS/PulseCore) are an untrusted display surface:

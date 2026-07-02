@@ -1,9 +1,9 @@
 ---
-description: Inspect and control the OpenClaw local gateway
+description: Inspect and control the Hermes (OpenClaw) local gateway
 argument-hint: [status | logs | open | restart]
 ---
 
-OpenClaw gateway control. Action: $ARGUMENTS  (default: status)
+Hermes (OpenClaw) gateway control. Action: $ARGUMENTS  (default: status)
 
 ## Steps
 1. Run `openclaw-local $ARGUMENTS` (subcommands: `status`, `logs`, `open`,
@@ -17,8 +17,10 @@ OpenClaw gateway control. Action: $ARGUMENTS  (default: status)
 
 ## Known state
 - The `imessage` provider may crash-loop until macOS Full Disk Access is granted
-  to OpenClaw — that is a manual System Settings grant by the user.
+  to the gateway — that is a manual System Settings grant by the user.
 - The global `openclaw` CLI may lag the config version; upgrade is a separate
   install step (`openclaw update`).
+- Only the `imessage` channel exists — there is no WhatsApp channel configured
+  or implemented anywhere in this repo or the vendored gateway config.
 
 Do not edit `~/.openclaw/openclaw.json` without explicit user approval.

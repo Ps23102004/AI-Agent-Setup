@@ -1,7 +1,7 @@
 {
   "version": "0.3.0",
   "name": "PulseOS",
-  "description": "Real orchestration dashboard for the AI Operating System. Live GitNexus / RuFlo / OpenClaw integration, a real orchestration event bus, agent status, recent Obsidian notes, and system health.",
+  "description": "Real orchestration dashboard for the AI Operating System. Live GitNexus / RuFlo / Hermes (OpenClaw) integration, a real orchestration event bus, agent status, recent Obsidian notes, and system health.",
   "generatedBy": "Claude Code — orchestration integration",
 
   "helix": {
@@ -42,7 +42,7 @@
       "note": "GitNexus is primarily a CLI + MCP graph tool. PulseOS detects the `gitnexus` CLI on PATH and probes :4747 for an optional local graph server. If :4747 is offline that is normal CLI-only operation — command hints are shown instead."
     },
     "openclaw": {
-      "label": "OpenClaw Gateway",
+      "label": "Hermes Gateway (OpenClaw)",
       "gatewayUrl": "http://localhost:18789",
       "controlUi": "http://localhost:18789",
       "healthCheck": "http://localhost:18789",
@@ -96,9 +96,10 @@
 
   "providers": {
     "claude":   { "label": "Claude",  "role": "Operator · Coder · Executor",  "model": "claude-opus-4-7", "cli": "claude", "apiKeyEnv": "ANTHROPIC_API_KEY", "councilRail": "claude", "status": "cli-check" },
+    "glm":      { "label": "GLM-5.2", "role": "General reasoning (Tier 3)",  "model": "glm-5.2", "apiKeyEnv": "GLM_API_KEY", "councilRail": "glm", "status": "env-check", "note": "Newly registered — no GLM_API_KEY convention existed before this entry, and no live call is wired." },
     "codex":    { "label": "Codex",   "role": "Planner · Reviewer",           "model": "gpt-5.4-codex",   "cli": "codex",  "apiKeyEnv": "OPENAI_API_KEY", "authFile": "~/.codex/auth.json", "councilRail": "codex", "status": "cli-check" },
     "openai":   { "label": "OpenAI",  "role": "Web strategy · synthesis (Tier 3)", "model": "gpt-5.4", "apiKeyEnv": "OPENAI_API_KEY", "councilRail": "chatgpt", "status": "env-check", "note": "Env-configured. Shares OPENAI_API_KEY with the Codex CLI. PulseOS makes no live call — a real OpenAI request is gated behind Codex review + Parth approval." },
-    "gemini":   { "label": "Gemini",  "role": "Deep research · large context (Tier 3)", "model": "gemini-2.5-pro", "apiKeyEnv": "GEMINI_API_KEY", "councilRail": "gemini", "status": "env-check", "note": "Env-configured. No live call wired." },
+    "gemini":   { "label": "Gemini",  "role": "Deep research · large context (Tier 3)", "model": "gemini-3-pro", "apiKeyEnv": "GEMINI_API_KEY", "councilRail": "gemini", "status": "env-check", "note": "Env-configured. No live call wired. No gemini-3.1 id exists anywhere in this repo — gemini-3-pro is the closest real id (see docs/ai-os/agent-roster.md)." },
     "grok":     { "label": "Grok",    "role": "Critic · trend / alternative reasoning (Tier 3)", "model": "grok-4", "apiKeyEnv": "XAI_API_KEY", "councilRail": "grok", "status": "env-check", "note": "Env-configured. No live call wired." },
     "localLlm": {
       "label": "Local LLM (Ollama)",
